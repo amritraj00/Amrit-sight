@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Workspace — ClassSight</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --ink: #111827;
+      --muted: #6b7280;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 860px) {
+      body { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 4px 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .brand-dot { width: 18px; height: 18px; background: var(--accent); border-radius: 4px; }
+    .nav-list { list-style: none; }
+    .nav-item {
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+      margin-bottom: 2px;
+      font-weight: 500;
+    }
+    .nav-item.active, .nav-item:hover { background: var(--bg); color: var(--ink); }
+    .privacy-box {
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 6px;
+      line-height: 1.45;
+    }
+    .privacy-box strong { color: var(--accent); display: block; margin-bottom: 2px; }
+    .student-face-warning {
+      margin: 0 0 12px;
+      padding: 11px 13px;
+      border: 1px solid #ef9a9a;
+      border-radius: 8px;
+      background: #fff1f1;
+      color: #a61b1b;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    /* Main Content */
+    .main { display: flex; flex-direction: column; }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .topbar h1 { font-size: 1.05rem; font-weight: 600; }
+    .welcome-subtitle { margin-top: 2px; color: var(--muted); font-size: 0.78rem; }
+    .user-controls { display: flex; align-items: center; gap: 14px; font-size: 0.86rem; color: var(--muted); }
+    .btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #115e59; }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--ink); }
+    .btn-outline:hover { background: var(--bg); }
+    .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .content { padding: 24px 28px; max-width: 1180px; width: 100%; }
+    .dashboard-feature-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(250px, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .next-class-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 150px;
+      padding: 22px 24px;
+      border-radius: 12px;
+      background: #109da7;
+      color: #fff;
+    }
+    .next-class-card[hidden] { display: none; }
+    .next-class-eyebrow { display: block; margin-bottom: 5px; font-size: 0.82rem; opacity: 0.9; }
+    .next-class-title { font-size: 1.3rem; line-height: 1.25; }
+    .next-class-timing { margin-top: 5px; font-size: 0.9rem; opacity: 0.95; }
+    .next-class-button {
+      flex: 0 0 auto;
+      min-width: 122px;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: #fff;
+      color: #0795a0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .next-class-button:hover:not(:disabled) { background: #eafafa; }
+    .next-class-button:disabled { cursor: not-allowed; opacity: 0.85; }
+    .attention-snapshot {
+      display: flex;
+      min-height: 150px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 17px 19px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+    .attention-snapshot-title { font-size: 0.85rem; font-weight: 650; }
+    .attention-snapshot-score { margin-top: 7px; color: var(--accent); font-size: 1.9rem; font-weight: 750; line-height: 1; }
+    .attention-snapshot-note { margin-top: 7px; color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
+    .privacy-banner {
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      background: #e1f4f4;
+      color: #14757a;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+    .kpi.metric-tile {
+      border: 0;
+      border-radius: 10px;
+      background: #109da7;
+      color: #fff;
+    }
+    .metric-tile .kpi-label, .metric-tile .kpi-note { color: rgba(255,255,255,0.88); }
+    .kpi.metric-tile .kpi-val { color: #fff; font-size: 1.75rem; font-weight: 750; }
+    html[data-theme="dark"] .kpi.metric-tile { background: #109da7; border-color: transparent; color: #fff; }
+    html[data-theme="dark"] .kpi.metric-tile .kpi-label,
+    html[data-theme="dark"] .kpi.metric-tile .kpi-note { color: rgba(255,255,255,0.88); }
+    html[data-theme="dark"] .privacy-banner { background: #173938; color: #a0e3d8; }
+    body.live-class-focus:not(.auth-page) { grid-template-columns: minmax(0, 1fr); }
+    body.live-class-focus .sidebar,
+    body.live-class-focus .topbar,
+    body.live-class-focus .dashboard-feature-grid,
+    body.live-class-focus .kpi-grid,
+    body.live-class-focus .layout-grid,
+    body.live-class-focus .data-export-panel { display: none; }
+    body.live-class-focus .content { max-width: none; padding: 18px 24px; }
+    .dashboard-panel {
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+    }
+    .dashboard-panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .dashboard-panel-heading h2 { font-size: 0.92rem; font-weight: 650; }
+    .panel-caption { color: var(--muted); font-size: 0.72rem; }
+    .recent-class-list, .upcoming-class-list { list-style: none; }
+    .recent-class-item, .upcoming-class-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .recent-class-item:last-child, .upcoming-class-item:last-child { border-bottom: 0; }
+    .class-item-title { display: block; font-size: 0.82rem; font-weight: 600; }
+    .class-item-subtitle { display: block; margin-top: 3px; color: var(--muted); font-size: 0.72rem; }
+    .class-item-score {
+      flex: 0 0 auto;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: #e1f4f4;
+      color: #14757a;
+      font-size: 0.72rem;
+      font-weight: 650;
+    }
+    .upcoming-class-time { flex: 0 0 auto; color: var(--muted); font-size: 0.72rem; text-align: right; }
+    .upcoming-class-join { margin-top: 6px; padding: 5px 9px; font-size: 0.72rem; }
+    .empty-state { padding: 14px 0; color: var(--muted); font-size: 0.8rem; line-height: 1.45; }
+    .week-activity {
+      padding-top: 13px;
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+    }
+    .week-activity-heading { display: flex; justify-content: space-between; gap: 10px; font-size: 0.76rem; font-weight: 600; }
+    .week-activity-heading span:last-child { color: var(--muted); font-weight: 400; }
+    .week-activity-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin-top: 11px; }
+    .week-activity-day { display: grid; justify-items: center; gap: 5px; color: var(--muted); font-size: 0.65rem; }
+    .week-activity-dot { width: 15px; height: 15px; border-radius: 50%; background: #dce8e7; }
+    .week-activity-day.has-data .week-activity-dot { background: #109da7; }
+    .data-export-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 15px;
+      border-radius: 10px;
+      background: #109da7;
+      color: #fff;
+    }
+    .data-export-panel h2 { font-size: 0.82rem; }
+    .data-export-panel p { margin-top: 3px; color: rgba(255,255,255,0.88); font-size: 0.7rem; }
+    .data-export-button { flex: 0 0 auto; padding: 8px 11px; border: 0; border-radius: 7px; background: #fff; color: #087f75; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .data-export-button:disabled { cursor: not-allowed; opacity: 0.7; }
+    .data-export-status { margin-top: 6px; font-size: 0.7rem; }
+    @media (max-width: 560px) {
+      .next-class-card { align-items: flex-start; flex-direction: column; padding: 20px; }
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .dashboard-feature-grid { grid-template-columns: 1fr; }
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val {
+      font-size: 1.6rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .kpi-note { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+
+    /* Live Session Strip */
+    .live-strip {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+      display: none;
+    }
+    .live-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .live-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .live-cell { background: var(--bg); padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border); }
+    .live-cell span { display: block; font-size: 0.74rem; color: var(--muted); }
+    .live-cell strong { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+    .class-room-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+    .class-room-video { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 0; background: #111827; border-radius: 8px; overflow: hidden; }
+    .class-room-video video { display: none; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+    .class-room-video #teacherVideo { position: absolute; inset: 0; }
+    .class-room-video .student-self-preview { position: absolute; right: 12px; bottom: 12px; width: 120px; height: 84px; min-height: 0; border: 1px solid #fff; border-radius: 6px; }
+    .live-control-footer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 14px 4px 2px;
+      border-top: 1px solid var(--border);
+    }
+    .student-media-control-group { grid-column: 2; display: flex; justify-content: center; gap: 16px; }
+    .student-control-item { display: grid; justify-items: center; gap: 5px; min-width: 56px; }
+    .student-control-caption { color: var(--muted); font-size: 0.7rem; }
+    .student-media-control {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: #e8eef3;
+      color: #263744;
+      cursor: pointer;
+    }
+    .student-media-control:hover:not(:disabled) { filter: brightness(0.95); transform: translateY(-1px); }
+    .student-media-control:disabled { cursor: not-allowed; opacity: 0.5; }
+    .student-media-control.is-off { background: #b42318; color: #fff; }
+    .student-media-control.is-active { background: var(--accent); color: #fff; }
+    .student-media-control svg { width: 22px; height: 22px; }
+    .student-media-control .icon-off { display: none; }
+    .student-media-control.is-off .icon-on { display: none; }
+    .student-media-control.is-off .icon-off { display: block; }
+    .student-end-control {
+      grid-column: 3;
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 24px;
+      background: #b42318;
+      color: #fff;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .student-end-control:hover:not(:disabled) { background: #941b13; }
+    .student-end-control:disabled { cursor: not-allowed; opacity: 0.5; }
+    .student-end-control svg { width: 19px; height: 19px; }
+    #teacherVideoPlaceholder { position: absolute; inset: 0; display: grid; place-items: center; min-height: 0; padding: 20px; color: #fff; text-align: center; }
+    #classChatLog { min-height: 190px; max-height: 260px; overflow-y: auto; margin-bottom: 10px; }
+    @media (max-width: 760px) { .class-room-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      .live-control-footer { grid-template-columns: 1fr; }
+      .student-media-control-group { grid-column: 1; }
+      .student-end-control { grid-column: 1; justify-self: center; }
+    }
+
+    /* Two-column body */
+    .layout-grid { display: grid; grid-template-columns: 1.2fr 0.9fr; gap: 14px; align-items: start; }
+    @media (max-width: 960px) { .layout-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      .content { padding: 16px; }
+      .topbar { padding: 13px 16px; }
+      .user-controls { gap: 8px; }
+      .recent-class-item, .upcoming-class-item { gap: 8px; }
+      .data-export-panel { align-items: flex-start; flex-direction: column; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .tag-ok { background: var(--accent-soft); color: var(--accent); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); }
+    .tag-neutral { background: var(--bg); color: var(--ink); border: 1px solid var(--border); }
+
+    /* Chat & MCQ */
+    .chat-box {
+      height: 195px;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+    .msg { margin-bottom: 10px; line-height: 1.45; white-space: pre-wrap; }
+    .msg.user { text-align: right; color: var(--accent); }
+    .input-row { display: flex; gap: 8px; }
+    .input-row input, .input-row select {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .input-row input:focus { border-color: var(--accent); }
+
+  </style>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="brand.css" />
+  <link rel="stylesheet" href="chat_widget.css" />
+  <style>
+    .sidebar-theme-toggle { display: none; }
+    .user-controls .theme-toggle {
+      width: 36px;
+      min-height: 36px;
+      justify-content: center;
+      gap: 0;
+      margin: 0;
+      padding: 8px;
+      border-color: var(--brand-line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--brand-ink);
+    }
+    .user-controls .theme-toggle:hover { background: var(--brand-mint); }
+    html[data-theme="dark"] .user-controls .theme-toggle {
+      border-color: var(--brand-line);
+      background: var(--surface);
+      color: var(--brand-ink);
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>ClassSight</span>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item active">Overview</li>
+        <li class="nav-item" onclick="document.getElementById('upcomingSection').scrollIntoView({behavior:'smooth'})">Meetings</li>
+        <li class="nav-item" onclick="window.classSightTutor.open()">Concept Tutor</li>
+        <li class="nav-item" onclick="location.href='practice_mcq.html'">Practice MCQs</li>
+        <li class="nav-item" onclick="location.href='client_profile.html'">Profile</li>
+      </ul>
+      <button class="theme-toggle sidebar-theme-toggle" type="button" aria-hidden="true" tabindex="-1">
+        <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+      </button>
+    </div>
+    <div class="privacy-box">
+      <strong>Local-Only Inference</strong>
+      Webcam gaze, blink, and head-pose processing stays on your device. Only numeric scores are synced.
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <h1>Hi, <span id="studentName">Student</span></h1>
+        <p class="welcome-subtitle">Ready for a great class today?</p>
+      </div>
+      <div class="user-controls">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="theme-toggle-icon theme-toggle-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.6 8.6 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"></path></svg>
+          <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+        </button>
+        <button class="btn btn-outline" onclick="logout()">Sign out</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="dashboard-feature-grid">
+        <section id="meetingScheduledNotice" class="next-class-card" role="status" aria-live="polite" hidden>
+          <div>
+            <span class="next-class-eyebrow">Next live class</span>
+            <h2 class="next-class-title" id="nextClassTitle"></h2>
+            <p class="next-class-timing" id="nextClassTiming"></p>
+          </div>
+          <button class="next-class-button" id="nextClassJoinButton" type="button">Join class</button>
+        </section>
+        <section class="attention-snapshot" aria-labelledby="attentionSnapshotTitle">
+          <div>
+            <h2 class="attention-snapshot-title" id="attentionSnapshotTitle">Attention snapshot</h2>
+            <div class="attention-snapshot-score" id="latestAttentionScore">—</div>
+            <p class="attention-snapshot-note" id="latestAttentionNote">No recorded attention samples yet.</p>
+          </div>
+          <span class="panel-caption" id="latestAttentionWhen">Based on your recorded class data</span>
+        </section>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi metric-tile">
+          <div class="kpi-label">Last class focus</div>
+          <div class="kpi-val" id="lastClassFocus">—</div>
+          <div class="kpi-note" id="lastClassFocusNote">Waiting for recorded scores</div>
+        </div>
+        <div class="kpi metric-tile">
+          <div class="kpi-label">Sessions tracked this week</div>
+          <div class="kpi-val" id="trackedWeekCount">—</div>
+          <div class="kpi-note">From recorded class metrics</div>
+        </div>
+        <div class="kpi metric-tile">
+          <div class="kpi-label">Classes with data</div>
+          <div class="kpi-val" id="attendedCount">—</div>
+          <div class="kpi-note">Recorded sessions, not full attendance</div>
+        </div>
+        <div class="kpi metric-tile">
+          <div class="kpi-label">Highest focus period</div>
+          <div class="kpi-val" id="bestFocusTime">—</div>
+          <div class="kpi-note" id="bestFocusNote">Needs recorded attention scores</div>
+        </div>
+      </div>
+
+      <div class="privacy-banner">Privacy: only attention metrics are synced. Your video is streamed to your teacher only if you choose to share it during a live class.</div>
+
+      <section class="live-strip" id="liveMonitor">
+        <div class="live-top">
+          <div>
+            <strong id="activeMeetingTitle">Live Session</strong>
+            <span class="tag tag-neutral" id="liveAttentionTag" style="margin-left:8px;">Waiting for engagement data</span>
+          </div>
+        </div>
+        <div class="live-metrics">
+          <div class="live-cell"><span>Eye gaze</span><strong id="mGaze">—</strong></div>
+          <div class="live-cell"><span>Blinks in latest sample</span><strong id="mBlink">—</strong></div>
+          <div class="live-cell"><span>Head pose</span><strong id="mPose">—</strong></div>
+          <div class="live-cell"><span>Latest engagement score</span><strong id="mScore">—</strong></div>
+        </div>
+      </section>
+
+      <section class="live-strip" id="liveClassroom">
+        <div class="live-top">
+          <strong id="liveClassroomTitle">Live class</strong>
+        </div>
+        <p id="studentMediaAccessStatus" role="status" aria-live="polite" style="margin:0 0 8px; color:var(--muted); font-size:0.82rem;">
+          Camera and microphone are off by default. Enable either only if you want to share it with your teacher.
+        </p>
+        <p id="studentFaceWarning" class="student-face-warning" role="alert" aria-live="assertive" hidden>
+          Your face has not been visible for 2 seconds. Please move into camera view so your engagement can be recorded accurately.
+        </p>
+        <div class="class-room-layout">
+          <div class="live-video-column">
+            <div class="class-room-video">
+              <video id="teacherVideo" autoplay playsinline controls muted></video>
+              <video id="studentLocalPreview" class="student-self-preview" autoplay playsinline muted></video>
+              <div id="teacherVideoPlaceholder">Waiting for the teacher to turn on video.</div>
+              <div id="liveAudioTracks"></div>
+              <p style="color:#fff; font-size:0.76rem; padding:8px;">
+                Shared video and audio stream to the teacher; camera-based attention analysis runs on this device.
+              </p>
+            </div>
+            <div class="live-control-footer">
+              <div class="student-media-control-group" role="group" aria-label="Camera, microphone, screen sharing, and hand-raise controls">
+                <div class="student-control-item">
+                  <button id="studentCameraBtn" class="student-media-control is-off" type="button" onclick="toggleStudentCamera()"
+                    aria-label="Turn camera on" title="Turn camera on" aria-pressed="false" disabled>
+                    <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="6.5" width="12.5" height="11" rx="2"></rect><path d="m15.5 10 5-3v10l-5-3"></path>
+                    </svg>
+                    <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="6.5" width="12.5" height="11" rx="2"></rect><path d="m15.5 10 5-3v10l-5-3M3 3l18 18"></path>
+                    </svg>
+                  </button>
+                  <span class="student-control-caption" id="studentCameraCaption">Camera off</span>
+                </div>
+                <div class="student-control-item">
+                  <button id="studentMicBtn" class="student-media-control is-off" type="button" onclick="toggleStudentMicrophone()"
+                    aria-label="Unmute microphone" title="Unmute microphone" aria-pressed="false" disabled>
+                    <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M9 21h6"></path>
+                    </svg>
+                    <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M9 21h6M3 3l18 18"></path>
+                    </svg>
+                  </button>
+                  <span class="student-control-caption" id="studentMicCaption">Muted</span>
+                </div>
+                <div class="student-control-item">
+                  <button id="studentScreenShareBtn" class="student-media-control" type="button" onclick="toggleStudentScreenShare()"
+                    aria-label="Share screen" title="Share screen" aria-pressed="false" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M12 13V8m-3 3 3-3 3 3"></path>
+                    </svg>
+                  </button>
+                  <span class="student-control-caption" id="studentScreenShareCaption">Share screen</span>
+                </div>
+                <div class="student-control-item">
+                  <button id="studentHandBtn" class="student-media-control" type="button" onclick="toggleStudentHand()"
+                    aria-label="Raise hand" title="Raise hand" aria-pressed="false" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M8 11V5.5a1.5 1.5 0 0 1 3 0V10 4.5a1.5 1.5 0 0 1 3 0V10 6a1.5 1.5 0 0 1 3 0v5l1-1a1.7 1.7 0 0 1 2.8 1.3l-1 5.2A5.5 5.5 0 0 1 14.4 21h-2.1a5.5 5.5 0 0 1-4.1-1.8l-3.1-3.5a1.7 1.7 0 0 1 2.4-2.4L8 13.8"></path>
+                    </svg>
+                  </button>
+                  <span class="student-control-caption" id="studentHandCaption">Raise hand</span>
+                </div>
+              </div>
+              <button id="studentEndMeetingBtn" class="student-end-control" type="button" onclick="leaveMeeting()"
+                aria-label="End your participation and leave the meeting" title="Leave this meeting" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4.5 15.5a12 12 0 0 1 15 0l-2.2 3a1 1 0 0 1-1.3.3l-2.2-1.1a1 1 0 0 1-.5-1.1l.3-1.3a11 11 0 0 0-3.2 0l.3 1.3a1 1 0 0 1-.5 1.1L8 18.8a1 1 0 0 1-1.3-.3z"></path>
+                </svg>
+                <span>End</span>
+              </button>
+            </div>
+          </div>
+          <div>
+            <div class="card-title">Class Chat</div>
+            <div class="chat-box" id="classChatLog" aria-live="polite"></div>
+            <form class="input-row" id="classChatForm">
+              <input type="text" id="classChatInput" placeholder="Message your teacher and class..." />
+              <button class="btn btn-primary" type="submit">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <div class="layout-grid">
+        <div>
+          <section class="dashboard-panel" aria-labelledby="recentClassesTitle">
+            <div class="dashboard-panel-heading">
+              <h2 id="recentClassesTitle">Recent classes</h2>
+              <span class="panel-caption">Recorded attention estimates</span>
+            </div>
+            <p id="telemetryNotice" class="panel-caption" role="status" aria-live="polite"></p>
+            <ul id="recentClassList" class="recent-class-list">
+              <li class="empty-state">Loading your recorded classes…</li>
+            </ul>
+            <div class="week-activity">
+              <div class="week-activity-heading">
+                <span>Days with attention data this week</span>
+                <span id="weekActivityCount">—</span>
+              </div>
+              <div id="weekActivityDays" class="week-activity-days" aria-label="Recorded attention data by day this week"></div>
+            </div>
+          </section>
+        </div>
+
+        <div>
+          <section class="dashboard-panel" id="upcomingSection" aria-labelledby="upcomingClassesTitle">
+            <div class="dashboard-panel-heading">
+              <h2 id="upcomingClassesTitle">Upcoming classes</h2>
+              <span class="panel-caption" id="upcomingCount">—</span>
+            </div>
+            <p id="meetingListNotice" role="status" aria-live="polite" class="panel-caption" style="margin-bottom:6px;"></p>
+            <ul id="upcomingClassList" class="upcoming-class-list">
+              <li class="empty-state">Loading your schedule…</li>
+            </ul>
+          </section>
+
+          <section class="dashboard-panel" id="mcqSection">
+            <div class="dashboard-panel-heading"><h2>Practice questions</h2></div>
+            <p style="margin-bottom:12px; color:var(--muted); line-height:1.5; font-size:0.82rem;">Build a practice set from an upcoming or attended class topic.</p>
+            <a class="btn btn-primary" href="practice_mcq.html" style="display:inline-block; text-decoration:none;">Open Practice MCQs</a>
+          </section>
+        </div>
+      </div>
+
+      <section class="data-export-panel" aria-labelledby="dataExportTitle">
+        <div>
+          <h2 id="dataExportTitle">Want your own data?</h2>
+          <p>Download the engagement samples recorded for your classes.</p>
+          <p class="data-export-status" id="dataExportStatus" role="status" aria-live="polite"></p>
+        </div>
+        <button class="data-export-button" id="downloadMyDataButton" type="button" onclick="downloadMyData()" disabled>Download my data</button>
+      </section>
+    </div>
+  </div>
+
+  <!-- Supabase JS & Config -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase_client.js"></script>
+  <script src="student_chat_widget.js"></script>
+  <script src="meeting_schedule_store.js"></script>
+  <script src="attention_metrics.js"></script>
+  <script type="module" src="live_class.js"></script>
+
+  <script>
+    const session = JSON.parse(localStorage.getItem('classsight_session') || 'null');
+    if (!session || !session.verified || session.role !== 'client') {
+      window.location.href = 'login.html';
+    } else {
+      document.getElementById('studentName').textContent = session.name;
+    }
+    if (new URLSearchParams(window.location.search).get('openTutor') === '1') {
+      const openTutor = () => window.classSightTutor.open();
+      if (window.classSightTutor) openTutor();
+      else document.addEventListener('DOMContentLoaded', openTutor, { once: true });
+    }
+
+    let meetings = [];
+    let remoteMeetings = [];
+    let meetingsLoaded = false;
+    let activeLiveMeeting = null;
+    let meetingStartTimer = null;
+    let nextClassCountdownTimer = null;
+    let studentTelemetry = [];
+    let studentTelemetryIds = new Set();
+    let highestTelemetryId = '0';
+    let studentMeetingTitles = new Map();
+    let telemetryPollBusy = false;
+    let studentTelemetryLoaded = false;
+    let telemetryLoadError = '';
+
+    function formatMeetingPeriod(scheduledAt, durationMinutes) {
+      const start = new Date(scheduledAt);
+      const duration = Number.isInteger(Number(durationMinutes)) && Number(durationMinutes) > 0
+        ? Number(durationMinutes)
+        : 60;
+      const end = new Date(start.getTime() + duration * 60000);
+      const date = start.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      const startTime = start.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+      const endTime = end.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+      const endDate = start.toDateString() === end.toDateString()
+        ? ''
+        : ` · ${end.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+      return `${date} · ${startTime}–${endTime}${endDate}`;
+    }
+
+    function meetingStartTime(meeting) {
+      const start = Date.parse(meeting.scheduled_at);
+      return Number.isFinite(start) ? start : null;
+    }
+
+    function canJoinMeeting(meeting) {
+      return Boolean(meeting && meeting.status === 'active');
+    }
+
+    function isMeetingWaitingForInstructor(meeting, now = Date.now()) {
+      const start = meetingStartTime(meeting);
+      const duration = Number(meeting.duration_minutes);
+      const durationMinutes = Number.isFinite(duration) && duration > 0 ? duration : 60;
+      return meeting.status === 'scheduled' &&
+        start !== null &&
+        start <= now &&
+        now < start + durationMinutes * 60000;
+    }
+
+    function renderMeetings() {
+      const now = Date.now();
+      const upcomingMeetings = meetings
+        .filter(meeting => {
+          const start = meetingStartTime(meeting);
+          return canJoinMeeting(meeting) ||
+            isMeetingWaitingForInstructor(meeting, now) ||
+            (start !== null && start > now);
+        })
+        .sort((a, b) => {
+          const aPriority = canJoinMeeting(a) || isMeetingWaitingForInstructor(a, now) ? 0 : 1;
+          const bPriority = canJoinMeeting(b) || isMeetingWaitingForInstructor(b, now) ? 0 : 1;
+          if (aPriority !== bPriority) return aPriority - bPriority;
+          return (meetingStartTime(a) || Infinity) - (meetingStartTime(b) || Infinity);
+        });
+      document.getElementById('upcomingCount').textContent = meetingsLoaded
+        ? `${meetings.filter(meeting => {
+            const start = meetingStartTime(meeting);
+            return start !== null && start > now;
+          }).length} scheduled`
+        : 'Loading…';
+
+      const classList = document.getElementById('upcomingClassList');
+      classList.replaceChildren();
+      if (!upcomingMeetings.length) {
+        const empty = document.createElement('li');
+        empty.className = 'empty-state';
+        empty.textContent = meetingsLoaded ? 'No upcoming classes are scheduled.' : 'Loading your schedule…';
+        classList.appendChild(empty);
+      }
+      for (const meeting of upcomingMeetings) {
+        const item = document.createElement('li');
+        item.className = 'upcoming-class-item';
+        const details = document.createElement('div');
+        const title = document.createElement('span');
+        title.className = 'class-item-title';
+        title.textContent = meeting.title || 'Class session';
+        const subtitle = document.createElement('span');
+        subtitle.className = 'class-item-subtitle';
+        const start = meetingStartTime(meeting);
+        subtitle.textContent = canJoinMeeting(meeting)
+          ? 'Live now'
+          : isMeetingWaitingForInstructor(meeting, now)
+            ? 'Waiting for instructor'
+            : start === null ? 'Schedule unavailable' : formatMeetingPeriod(meeting.scheduled_at, meeting.duration_minutes);
+        details.append(title, subtitle);
+        const controls = document.createElement('div');
+        controls.className = 'upcoming-class-time';
+        const button = document.createElement('button');
+        button.className = `btn ${canJoinMeeting(meeting) ? 'btn-primary' : 'btn-outline'} upcoming-class-join`;
+        button.type = 'button';
+        button.textContent = canJoinMeeting(meeting) ? 'Join class' : 'Not live yet';
+        button.disabled = !canJoinMeeting(meeting);
+        if (!button.disabled) button.addEventListener('click', () => joinMeeting(meeting.title));
+        controls.appendChild(button);
+        item.append(details, controls);
+        classList.appendChild(item);
+      }
+
+      renderNextClassCard();
+      renderStudentOverview();
+    }
+
+    function renderNextClassCard() {
+      const notice = document.getElementById('meetingScheduledNotice');
+      const now = Date.now();
+      const liveMeeting = meetings.find(canJoinMeeting);
+      const waitingMeeting = meetings
+        .filter(meeting => isMeetingWaitingForInstructor(meeting, now))
+        .sort((a, b) => meetingStartTime(b) - meetingStartTime(a))[0];
+      const upcomingMeeting = meetings
+        .filter(meeting => {
+          const start = meetingStartTime(meeting);
+          return start !== null && start > now;
+        })
+        .sort((a, b) => meetingStartTime(a) - meetingStartTime(b))[0];
+      const nextMeeting = liveMeeting || waitingMeeting || upcomingMeeting;
+
+      if (!nextMeeting) {
+        notice.hidden = true;
+        return;
+      }
+
+      document.getElementById('nextClassTitle').textContent = nextMeeting.title || 'Class session';
+      document.getElementById('nextClassTiming').textContent = formatNextClassTiming(nextMeeting, now);
+      const joinButton = document.getElementById('nextClassJoinButton');
+      joinButton.disabled = !canJoinMeeting(nextMeeting);
+      joinButton.onclick = () => {
+        if (canJoinMeeting(nextMeeting)) joinMeeting(nextMeeting.title);
+      };
+      notice.hidden = false;
+    }
+
+    function formatNextClassTiming(meeting, now) {
+      const start = meetingStartTime(meeting);
+      if (canJoinMeeting(meeting)) return 'Live now';
+      if (start === null) return 'Scheduled time unavailable';
+
+      const date = new Date(start);
+      const today = new Date(now);
+      today.setHours(0, 0, 0, 0);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const dayLabel = date.toDateString() === today.toDateString()
+        ? 'Today'
+        : date.toDateString() === tomorrow.toDateString()
+          ? 'Tomorrow'
+          : date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+      const timeLabel = date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
+      if (start <= now) return `${dayLabel}, ${timeLabel} · Waiting for instructor`;
+
+      const totalMinutes = Math.ceil((start - now) / 60000);
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      const countdown = hours
+        ? `${hours} hour${hours === 1 ? '' : 's'}${minutes ? ` ${minutes} minute${minutes === 1 ? '' : 's'}` : ''}`
+        : `${totalMinutes} minute${totalMinutes === 1 ? '' : 's'}`;
+      return `${dayLabel}, ${timeLabel} | starts in ${countdown}`;
+    }
+
+    function scheduleMeetingStartRefresh() {
+      if (nextClassCountdownTimer === null) {
+        nextClassCountdownTimer = window.setInterval(renderNextClassCard, 60000);
+      }
+      window.clearTimeout(meetingStartTimer);
+      const now = Date.now();
+      const nextStart = meetings
+        .map(meetingStartTime)
+        .filter(start => start !== null && start > now)
+        .sort((a, b) => a - b)[0];
+      if (nextStart !== undefined) {
+        const delay = Math.max(0, Math.min(nextStart - now + 50, 2147483647));
+        meetingStartTimer = window.setTimeout(refreshMeetings, delay);
+      }
+    }
+
+    function addStudentTelemetry(rows) {
+      let added = false;
+      for (const row of rows || []) {
+        if (row.student_name !== session.name) continue;
+        const id = String(row.id || '');
+        if (!/^\d+$/.test(id) || studentTelemetryIds.has(id)) continue;
+        studentTelemetryIds.add(id);
+        studentTelemetry.push(row);
+        if (BigInt(id) > BigInt(highestTelemetryId)) highestTelemetryId = id;
+        added = true;
+      }
+      return added;
+    }
+
+    function groupStudentTelemetry() {
+      const groups = new Map();
+      for (const row of studentTelemetry) {
+        if (!row.meeting_id) continue;
+        const key = String(row.meeting_id);
+        let group = groups.get(key);
+        if (!group) {
+          group = {
+            meetingId: key,
+            samples: 0,
+            scoreTotal: 0,
+            scoreCount: 0,
+            firstAt: Infinity,
+            lastAt: -Infinity,
+            latest: null
+          };
+          groups.set(key, group);
+        }
+
+        group.samples++;
+        const createdAt = Date.parse(row.created_at);
+        if (Number.isFinite(createdAt)) {
+          group.firstAt = Math.min(group.firstAt, createdAt);
+          group.lastAt = Math.max(group.lastAt, createdAt);
+          if (!group.latest || createdAt >= Date.parse(group.latest.created_at)) group.latest = row;
+        }
+        if (row.attention_score != null && Number.isFinite(Number(row.attention_score))) {
+          group.scoreTotal += Number(row.attention_score);
+          group.scoreCount++;
+        }
+      }
+      return Array.from(groups.values());
+    }
+
+    function getWeekStart(timestamp) {
+      const start = new Date(timestamp);
+      start.setHours(0, 0, 0, 0);
+      start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+      return start;
+    }
+
+    function renderWeekActivity(now) {
+      const weekStart = getWeekStart(now);
+      const dayContainer = document.getElementById('weekActivityDays');
+      dayContainer.replaceChildren();
+      const sampleCounts = Array(7).fill(0);
+      let daysWithData = 0;
+      for (const row of studentTelemetry) {
+        const createdAt = Date.parse(row.created_at);
+        if (!Number.isFinite(createdAt) || createdAt < weekStart.getTime() || createdAt > now) continue;
+        const day = new Date(createdAt);
+        sampleCounts[(day.getDay() + 6) % 7]++;
+      }
+
+      for (let index = 0; index < 7; index++) {
+        const dayStart = new Date(weekStart);
+        dayStart.setDate(dayStart.getDate() + index);
+        const sampleCount = sampleCounts[index];
+        const dayName = dayStart.toLocaleDateString(undefined, { weekday: 'short' });
+        const day = document.createElement('div');
+        day.className = `week-activity-day${sampleCount ? ' has-data' : ''}`;
+        day.setAttribute('aria-label', `${dayName}: ${sampleCount} recorded attention samples`);
+        day.title = `${dayName}: ${sampleCount} recorded attention samples`;
+        const dot = document.createElement('span');
+        dot.className = 'week-activity-dot';
+        dot.setAttribute('aria-hidden', 'true');
+        const label = document.createElement('span');
+        label.textContent = dayName;
+        day.append(dot, label);
+        dayContainer.appendChild(day);
+        if (sampleCount) daysWithData++;
+      }
+
+      document.getElementById('weekActivityCount').textContent = studentTelemetryLoaded
+        ? `${daysWithData} of 7 days`
+        : 'Loading…';
+      return weekStart.getTime();
+    }
+
+    function formatElapsedAge(seconds) {
+      const elapsedSeconds = Math.max(0, Math.floor(seconds));
+      if (elapsedSeconds < 60) {
+        return `${elapsedSeconds} second${elapsedSeconds === 1 ? '' : 's'} ago`;
+      }
+
+      const elapsedMinutes = Math.floor(elapsedSeconds / 60);
+      if (elapsedMinutes < 60) {
+        return `${elapsedMinutes} minute${elapsedMinutes === 1 ? '' : 's'} ago`;
+      }
+
+      const elapsedHours = Math.floor(elapsedMinutes / 60);
+      return `${elapsedHours} hour${elapsedHours === 1 ? '' : 's'} ago`;
+    }
+
+    function renderLiveMonitor() {
+      const monitor = document.getElementById('liveMonitor');
+      if (!joinedMeetingTitle || !activeLiveMeeting) {
+        monitor.style.display = 'none';
+        return;
+      }
+
+      monitor.style.display = 'block';
+      document.getElementById('activeMeetingTitle').textContent = activeLiveMeeting.title;
+      let latest = null;
+      for (const row of studentTelemetry) {
+        if (String(row.meeting_id) !== String(activeLiveMeeting.id)) continue;
+        if (!latest || Date.parse(row.created_at) > Date.parse(latest.created_at)) latest = row;
+      }
+      const tag = document.getElementById('liveAttentionTag');
+      if (!latest) {
+        tag.textContent = 'Waiting for engagement data';
+        tag.className = 'tag tag-neutral';
+        document.getElementById('mGaze').textContent = '—';
+        document.getElementById('mBlink').textContent = '—';
+        document.getElementById('mPose').textContent = '—';
+        document.getElementById('mScore').textContent = '—';
+        return;
+      }
+
+      const ageSeconds = Math.max(0, Math.floor((Date.now() - Date.parse(latest.created_at)) / 1000));
+      tag.textContent = ageSeconds <= 15
+        ? 'Receiving live engagement data'
+        : `Last sample ${formatElapsedAge(ageSeconds)}`;
+      tag.className = ageSeconds <= 15 ? 'tag tag-ok' : 'tag tag-warn';
+      const gaze = latest.eye_dir || '—';
+      const blink = latest.blinks != null && Number.isFinite(Number(latest.blinks))
+        ? String(latest.blinks)
+        : '—';
+      const pose = latest.head_dir || '—';
+      const score = latest.attention_score != null && Number.isFinite(Number(latest.attention_score))
+        ? `${Math.round(Number(latest.attention_score))}%`
+        : '—';
+      document.getElementById('mGaze').textContent = gaze;
+      document.getElementById('mBlink').textContent = blink;
+      document.getElementById('mPose').textContent = pose;
+      document.getElementById('mScore').textContent = score;
+    }
+
+    function renderStudentOverview() {
+      const now = Date.now();
+      const groups = groupStudentTelemetry();
+      const scoreRows = studentTelemetry.filter(row =>
+        row.attention_score != null &&
+        Number.isFinite(Number(row.attention_score)) &&
+        Number.isFinite(Date.parse(row.created_at))
+      );
+      const recentGroups = groups
+        .filter(group => Number.isFinite(group.lastAt))
+        .sort((a, b) => b.lastAt - a.lastAt);
+      const latestScoredClass = recentGroups.find(group => group.scoreCount > 0);
+      const latestScoreRow = scoreRows.reduce((latest, row) =>
+        !latest || Date.parse(row.created_at) > Date.parse(latest.created_at) ? row : latest, null);
+      const weekStart = renderWeekActivity(now);
+      const weekSessionCount = recentGroups.filter(group => group.lastAt >= weekStart && group.lastAt <= now).length;
+
+      document.getElementById('attendedCount').textContent = studentTelemetryLoaded ? String(groups.length) : '—';
+      document.getElementById('trackedWeekCount').textContent = studentTelemetryLoaded ? String(weekSessionCount) : '—';
+      document.getElementById('lastClassFocus').textContent = !studentTelemetryLoaded
+        ? '—'
+        : latestScoredClass ? `${Math.round(latestScoredClass.scoreTotal / latestScoredClass.scoreCount)}%` : '—';
+      document.getElementById('lastClassFocusNote').textContent = latestScoredClass
+        ? studentMeetingTitles.get(latestScoredClass.meetingId) || 'Most recent class with scores'
+        : telemetryLoadError || 'No recorded focus scores yet';
+      document.getElementById('latestAttentionScore').textContent = latestScoreRow
+        ? `${Math.round(Number(latestScoreRow.attention_score))}%`
+        : '—';
+      document.getElementById('latestAttentionNote').textContent = latestScoreRow
+        ? studentMeetingTitles.get(String(latestScoreRow.meeting_id)) || 'Latest recorded attention score'
+        : telemetryLoadError || 'No recorded attention samples yet';
+      document.getElementById('latestAttentionWhen').textContent = latestScoreRow
+        ? new Date(latestScoreRow.created_at).toLocaleString()
+        : 'Based on your recorded class data';
+
+      const focusPeriods = new Map();
+      for (const row of scoreRows) {
+        const hour = new Date(row.created_at).getHours();
+        const period = hour >= 5 && hour < 12 ? 'Morning'
+          : hour >= 12 && hour < 17 ? 'Afternoon'
+          : hour >= 17 && hour < 21 ? 'Evening' : 'Night';
+        const stats = focusPeriods.get(period) || { total: 0, count: 0 };
+        stats.total += Number(row.attention_score);
+        stats.count++;
+        focusPeriods.set(period, stats);
+      }
+      const bestFocusPeriod = Array.from(focusPeriods.entries())
+        .sort((a, b) => b[1].total / b[1].count - a[1].total / a[1].count)[0];
+      document.getElementById('bestFocusTime').textContent = studentTelemetryLoaded && bestFocusPeriod
+        ? bestFocusPeriod[0]
+        : '—';
+      document.getElementById('bestFocusNote').textContent = bestFocusPeriod
+        ? `${Math.round(bestFocusPeriod[1].total / bestFocusPeriod[1].count)}% average · ${bestFocusPeriod[1].count} samples`
+        : telemetryLoadError || 'Needs recorded attention scores';
+
+      const recentList = document.getElementById('recentClassList');
+      recentList.replaceChildren();
+      if (!studentTelemetryLoaded || !recentGroups.length) {
+        const empty = document.createElement('li');
+        empty.className = 'empty-state';
+        empty.textContent = !studentTelemetryLoaded
+          ? 'Loading your recorded classes…'
+          : telemetryLoadError || 'No class engagement data has been recorded yet.';
+        recentList.appendChild(empty);
+      } else {
+        for (const group of recentGroups.slice(0, 4)) {
+          const item = document.createElement('li');
+          item.className = 'recent-class-item';
+          const details = document.createElement('div');
+          const title = document.createElement('span');
+          title.className = 'class-item-title';
+          title.textContent = studentMeetingTitles.get(group.meetingId) || 'Class session';
+          const date = document.createElement('span');
+          date.className = 'class-item-subtitle';
+          date.textContent = `${new Date(group.lastAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${group.samples} recorded samples`;
+          details.append(title, date);
+          const score = document.createElement('span');
+          score.className = 'class-item-score';
+          score.textContent = group.scoreCount
+            ? `${Math.round(group.scoreTotal / group.scoreCount)}% estimate`
+            : 'No score';
+          item.append(details, score);
+          recentList.appendChild(item);
+        }
+      }
+
+      document.getElementById('telemetryNotice').textContent = telemetryLoadError;
+      const downloadButton = document.getElementById('downloadMyDataButton');
+      downloadButton.disabled = !studentTelemetryLoaded || studentTelemetry.length === 0;
+      document.getElementById('dataExportStatus').textContent = !studentTelemetryLoaded
+        ? 'Loading recorded samples…'
+        : studentTelemetry.length
+          ? `${studentTelemetry.length} recorded samples available`
+          : telemetryLoadError || 'No recorded data available to download yet.';
+
+      renderLiveMonitor();
+    }
+
+    async function loadMissingMeetingTitles() {
+      const missing = Array.from(new Set(studentTelemetry
+        .map(row => row.meeting_id && String(row.meeting_id))
+        .filter(id => id && !studentMeetingTitles.has(id))));
+      for (let index = 0; index < missing.length; index += 100) {
+        const ids = missing.slice(index, index + 100);
+        const { data, error } = await window.supabaseClient
+          .from('meetings')
+          .select('id,title')
+          .in('id', ids);
+        if (error) throw error;
+        for (const meeting of data || []) {
+          studentMeetingTitles.set(String(meeting.id), meeting.title || 'Class session');
+        }
+      }
+    }
+
+    async function loadStudentTelemetry() {
+      if (!window.supabaseClient) {
+        studentTelemetryLoaded = true;
+        telemetryLoadError = 'Engagement data is unavailable because Supabase did not initialize.';
+        renderStudentOverview();
+        return;
+      }
+
+      let offset = 0;
+      try {
+        while (true) {
+          const { data, error } = await window.supabaseClient
+            .from('attention_telemetry')
+            .select('id,meeting_id,student_name,attention_score,eye_dir,head_dir,blinks,created_at')
+            .eq('student_name', session.name)
+            .order('id', { ascending: true })
+            .range(offset, offset + 499);
+          if (error) throw error;
+          addStudentTelemetry(data || []);
+          if (!data || data.length < 500) break;
+          offset += data.length;
+        }
+        await loadMissingMeetingTitles();
+        studentTelemetryLoaded = true;
+        telemetryLoadError = '';
+        renderStudentOverview();
+      } catch (error) {
+        console.error('Could not load student engagement data:', error);
+        studentTelemetryLoaded = true;
+        telemetryLoadError = `Could not load engagement data: ${error.message || 'unknown error'}`;
+        renderStudentOverview();
+      }
+    }
+
+    async function pollStudentTelemetry() {
+      if (!window.supabaseClient || telemetryPollBusy) return;
+      telemetryPollBusy = true;
+      let added = false;
+      try {
+        let cursor = highestTelemetryId;
+        while (true) {
+          const { data, error } = await window.supabaseClient
+            .from('attention_telemetry')
+            .select('id,meeting_id,student_name,attention_score,eye_dir,head_dir,blinks,created_at')
+            .eq('student_name', session.name)
+            .gt('id', cursor)
+            .order('id', { ascending: true })
+            .limit(500);
+          if (error) throw error;
+          added = addStudentTelemetry(data || []) || added;
+          if (!data || data.length < 500) break;
+          cursor = highestTelemetryId;
+        }
+        if (added) {
+          await loadMissingMeetingTitles();
+        }
+        telemetryLoadError = '';
+        renderStudentOverview();
+      } catch (error) {
+        console.error('Could not refresh student engagement data:', error);
+        telemetryLoadError = `Could not refresh engagement data: ${error.message || 'unknown error'}`;
+        renderStudentOverview();
+      } finally {
+        telemetryPollBusy = false;
+      }
+    }
+
+    async function refreshMeetings() {
+      remoteMeetings = [];
+      let liveStatusError = '';
+      try {
+        const { data: authData, error: authError } = await window.supabaseClient.auth.getSession();
+        if (authError) throw authError;
+        const accessToken = authData.session && authData.session.access_token;
+        if (!accessToken) throw new Error('Please sign in again to check live classes.');
+
+        const response = await fetch('/api/livekit/active-meetings', {
+          headers: { 'Authorization': `Bearer ${accessToken}` }
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Unable to check live classes.');
+        if (!Array.isArray(result.meetings)) throw new Error('The live-class response was invalid.');
+        remoteMeetings = result.meetings;
+      } catch (error) {
+        console.error('Could not refresh verified live meetings:', error);
+        liveStatusError = `Could not verify live classes: ${error.message || 'unknown error'}`;
+      }
+
+      try {
+        const scheduledMeetings = await window.classSightMeetings.listUpcoming();
+        const matchedLiveMeetingIds = new Set();
+        const scheduledRows = scheduledMeetings.map(scheduledMeeting => {
+          const liveMeeting = remoteMeetings.find(meeting =>
+            !matchedLiveMeetingIds.has(meeting.id) &&
+            String(meeting.title || '').trim().toLocaleLowerCase() ===
+              String(scheduledMeeting.title || '').trim().toLocaleLowerCase()
+          );
+          if (!liveMeeting) return scheduledMeeting;
+          matchedLiveMeetingIds.add(liveMeeting.id);
+          return {
+            ...scheduledMeeting,
+            ...liveMeeting,
+            scheduled_at: scheduledMeeting.scheduled_at,
+            duration_minutes: scheduledMeeting.duration_minutes
+          };
+        });
+        meetings = [
+          ...scheduledRows,
+          ...remoteMeetings.filter(meeting => !matchedLiveMeetingIds.has(meeting.id))
+        ];
+        meetingsLoaded = true;
+        document.getElementById('meetingListNotice').textContent = liveStatusError;
+      } catch (error) {
+        console.error('Could not refresh scheduled meetings:', error);
+        meetings = remoteMeetings;
+        meetingsLoaded = false;
+        document.getElementById('meetingListNotice').textContent = [
+          liveStatusError,
+          `Could not load scheduled meetings: ${error.message}`
+        ].filter(Boolean).join(' ');
+      }
+
+      activeLiveMeeting = meetings.find(m =>
+        m.status === 'active' && m.title === joinedMeetingTitle
+      ) || meetings.find(m => m.status === 'active') || null;
+      if (joinedMeetingTitle &&
+          (!activeLiveMeeting || activeLiveMeeting.title !== joinedMeetingTitle)) {
+        await leaveMeeting();
+      }
+      scheduleMeetingStartRefresh();
+      renderMeetings();
+    }
+
+    refreshMeetings();
+    window.classSightMeetings.subscribe(refreshMeetings);
+
+    let joinedMeetingTitle = '';
+    let studentCameraOn = false;
+    let studentMicrophoneOn = false;
+    let studentCameraBusy = false;
+    let studentMicrophoneBusy = false;
+    let studentScreenShareOn = false;
+    let studentScreenShareBusy = false;
+    let studentHandRaised = false;
+    let studentHandBusy = false;
+    let studentLeaving = false;
+    let telemetryPollTimer = null;
+
+    function renderStudentMediaControls() {
+      const available = Boolean(joinedMeetingTitle);
+      const cameraButton = document.getElementById('studentCameraBtn');
+      const microphoneButton = document.getElementById('studentMicBtn');
+      const screenShareButton = document.getElementById('studentScreenShareBtn');
+      const handButton = document.getElementById('studentHandBtn');
+      const leaveButton = document.getElementById('studentEndMeetingBtn');
+      cameraButton.disabled = !available || studentCameraBusy;
+      microphoneButton.disabled = !available || studentMicrophoneBusy;
+      screenShareButton.disabled = !available || studentScreenShareBusy;
+      handButton.disabled = !available || studentHandBusy;
+      leaveButton.disabled = !available || studentLeaving;
+      cameraButton.setAttribute('aria-label', studentCameraOn ? 'Turn camera off' : 'Turn camera on');
+      cameraButton.title = studentCameraOn ? 'Turn camera off' : 'Turn camera on';
+      cameraButton.setAttribute('aria-pressed', String(studentCameraOn));
+      cameraButton.classList.toggle('is-off', !studentCameraOn);
+      document.getElementById('studentCameraCaption').textContent = studentCameraOn ? 'Turn camera off' : 'Turn camera on';
+      microphoneButton.setAttribute('aria-label', studentMicrophoneOn ? 'Mute microphone' : 'Unmute microphone');
+      microphoneButton.title = studentMicrophoneOn ? 'Mute microphone' : 'Unmute microphone';
+      microphoneButton.setAttribute('aria-pressed', String(studentMicrophoneOn));
+      microphoneButton.classList.toggle('is-off', !studentMicrophoneOn);
+      document.getElementById('studentMicCaption').textContent = studentMicrophoneOn ? 'Mute' : 'Unmute';
+      screenShareButton.setAttribute('aria-label', studentScreenShareOn ? 'Stop sharing screen' : 'Share screen');
+      screenShareButton.title = studentScreenShareOn ? 'Stop sharing screen' : 'Share screen';
+      screenShareButton.setAttribute('aria-pressed', String(studentScreenShareOn));
+      screenShareButton.classList.toggle('is-active', studentScreenShareOn);
+      document.getElementById('studentScreenShareCaption').textContent =
+        studentScreenShareOn ? 'Sharing screen' : 'Share screen';
+      handButton.setAttribute('aria-label', studentHandRaised ? 'Lower hand' : 'Raise hand');
+      handButton.title = studentHandRaised ? 'Lower hand' : 'Raise hand';
+      handButton.setAttribute('aria-pressed', String(studentHandRaised));
+      handButton.classList.toggle('is-active', studentHandRaised);
+      document.getElementById('studentHandCaption').textContent =
+        studentHandRaised ? 'Lower hand' : 'Raise hand';
+      document.getElementById('studentMediaAccessStatus').textContent = available
+        ? `${joinedMeetingTitle}: camera ${studentCameraOn ? 'on' : 'off'}, microphone ${studentMicrophoneOn ? 'on' : 'off'}. Controls are independent.`
+        : 'Join a live class to enable these controls. Camera and microphone are off by default.';
+    }
+
+    window.onStudentMediaState = state => {
+      if (typeof state.camera === 'boolean') studentCameraOn = state.camera;
+      if (typeof state.microphone === 'boolean') studentMicrophoneOn = state.microphone;
+      renderStudentMediaControls();
+    };
+    window.onStudentFaceVisibility = faceVisible => {
+      document.getElementById('studentFaceWarning').hidden = Boolean(faceVisible);
+    };
+    renderStudentMediaControls();
+    loadStudentTelemetry().then(() => {
+      telemetryPollTimer = window.setInterval(pollStudentTelemetry, 5000);
+    });
+
+    async function joinMeeting(title) {
+      const meeting = meetings.find(item =>
+        item.status === 'active' &&
+        item.title === title &&
+        canJoinMeeting(item)
+      );
+      if (!meeting) {
+        window.alert('This class is not live right now.');
+        return;
+      }
+
+      document.getElementById('studentFaceWarning').hidden = true;
+      try {
+        await window.startLiveClass('client', title);
+        joinedMeetingTitle = title;
+        activeLiveMeeting = meeting;
+        document.body.classList.add('live-class-focus');
+        studentCameraOn = false;
+        studentMicrophoneOn = false;
+        studentHandRaised = false;
+        renderStudentMediaControls();
+        renderStudentOverview();
+        document.getElementById('liveClassroomTitle').textContent = `${title} — ${meeting.host_name || 'Teacher'}`;
+        document.getElementById('liveClassroom').style.display = 'block';
+        document.getElementById('classChatLog').replaceChildren();
+        document.getElementById('liveClassroom').scrollIntoView({ behavior: 'smooth' });
+        if (window.classSightTutor) window.classSightTutor.open();
+      } catch (error) {
+        console.error('Could not join live class:', error);
+        window.alert(error.message || 'Could not join the live class.');
+      }
+    }
+
+    function subscribeToLiveMeeting() {
+      if (!window.supabaseClient) return;
+      window.supabaseClient
+        .channel('client-live-meetings')
+        .on('postgres_changes',
+          { event: '*', schema: 'public', table: 'meetings' },
+          () => refreshMeetings())
+        .subscribe();
+    }
+    subscribeToLiveMeeting();
+
+    async function leaveMeeting() {
+      if (!joinedMeetingTitle || studentLeaving) return;
+      studentLeaving = true;
+      renderStudentMediaControls();
+      try {
+        await window.stopLiveClass();
+        joinedMeetingTitle = '';
+        studentCameraOn = false;
+        studentMicrophoneOn = false;
+        studentScreenShareOn = false;
+        studentScreenShareBusy = false;
+        studentHandRaised = false;
+        studentHandBusy = false;
+        studentLeaving = false;
+        document.body.classList.remove('live-class-focus');
+        renderStudentMediaControls();
+        document.getElementById('liveClassroom').style.display = 'none';
+        document.getElementById('liveMonitor').style.display = 'none';
+        if (window.classSightTutor) window.classSightTutor.close();
+        renderStudentOverview();
+        await pollStudentTelemetry();
+      } catch (error) {
+        console.error('Could not leave the live class:', error);
+        studentLeaving = false;
+        renderStudentMediaControls();
+        document.getElementById('studentMediaAccessStatus').textContent =
+          `Could not leave the live class: ${error.message || 'unknown error'}`;
+      }
+    }
+
+    async function toggleStudentCamera() {
+      if (!joinedMeetingTitle || studentCameraBusy) return;
+      const enabled = !studentCameraOn;
+      const confirmed = enabled
+        ? window.confirm('Turn on your camera for the teacher? Your video streams to the teacher. Attention analysis runs on this device and only engagement metrics are sent. The microphone stays unchanged.')
+        : window.confirm('Turn off your camera and stop attention analysis? Your microphone stays unchanged.');
+      if (!confirmed) return;
+
+      studentCameraBusy = true;
+      renderStudentMediaControls();
+      try {
+        await window.setStudentCameraEnabled(enabled);
+        studentCameraOn = enabled;
+      } catch (error) {
+        console.error('Could not change student camera state:', error);
+        window.alert(error.message || 'Camera or microphone permission was denied.');
+      } finally {
+        studentCameraBusy = false;
+        renderStudentMediaControls();
+      }
+    }
+
+    async function toggleStudentMicrophone() {
+      if (!joinedMeetingTitle || studentMicrophoneBusy) return;
+      const enabled = !studentMicrophoneOn;
+      const confirmed = enabled
+        ? window.confirm('Turn on your microphone? Your audio will stream to the teacher. Your camera stays unchanged.')
+        : window.confirm('Turn off your microphone? Your camera and attention analysis stay unchanged.');
+      if (!confirmed) return;
+
+      studentMicrophoneBusy = true;
+      renderStudentMediaControls();
+      try {
+        await window.setStudentMicrophoneEnabled(enabled);
+        studentMicrophoneOn = enabled;
+      } catch (error) {
+        console.error('Could not change student microphone state:', error);
+        window.alert(error.message || 'Microphone permission was denied.');
+      } finally {
+        studentMicrophoneBusy = false;
+        renderStudentMediaControls();
+      }
+    }
+
+    async function toggleStudentScreenShare() {
+      if (!joinedMeetingTitle || studentScreenShareBusy) return;
+      if (studentScreenShareOn && !window.confirm('Stop sharing your screen with the teacher?')) return;
+      studentScreenShareBusy = true;
+      renderStudentMediaControls();
+      try {
+        const nextState = !studentScreenShareOn;
+        await window.setLiveClassScreenShare(nextState);
+        studentScreenShareOn = nextState;
+      } catch (error) {
+        console.error('Could not change student screen sharing state:', error);
+        window.alert(error.message || 'Could not change screen sharing.');
+      } finally {
+        studentScreenShareBusy = false;
+        renderStudentMediaControls();
+      }
+    }
+
+    async function toggleStudentHand() {
+      if (!joinedMeetingTitle || studentHandBusy) return;
+      const nextState = !studentHandRaised;
+      const message = nextState ? 'Raised hand' : 'Lowered hand';
+      studentHandBusy = true;
+      renderStudentMediaControls();
+      try {
+        await window.sendLiveClassChat(message);
+        studentHandRaised = nextState;
+        appendClassMessage(session.name, message, true);
+      } catch (error) {
+        console.error('Could not update raised-hand status:', error);
+        window.alert(error.message || 'Could not update raised-hand status.');
+      } finally {
+        studentHandBusy = false;
+        renderStudentMediaControls();
+      }
+    }
+
+    function appendClassMessage(sender, text, own) {
+      const log = document.getElementById('classChatLog');
+      const row = document.createElement('div');
+      row.className = own ? 'msg user' : 'msg';
+      const label = document.createElement('strong');
+      label.textContent = `${sender}: `;
+      row.append(label, document.createTextNode(text));
+      log.appendChild(row);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    window.onLiveClassChatMessage = message =>
+      appendClassMessage(message.sender, message.text, message.own);
+    window.onLiveClassScreenShareState = enabled => {
+      studentScreenShareOn = enabled;
+      renderStudentMediaControls();
+    };
+
+    async function sendClassChat() {
+      const input = document.getElementById('classChatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      try {
+        await window.sendLiveClassChat(text);
+        appendClassMessage(session.name, text, true);
+        input.value = '';
+      } catch (error) {
+        console.error('Could not send class chat message:', error);
+        window.alert(error.message || 'Could not send your message.');
+      }
+    }
+
+    document.getElementById('classChatForm').addEventListener('submit', event => {
+      event.preventDefault();
+      sendClassChat();
+    });
+
+    async function logout() {
+      try {
+        if (window.supabaseClient && window.supabaseClient.auth) {
+          await window.supabaseClient.auth.signOut();
+        }
+      } catch (err) {
+        console.warn("Sign out error:", err);
+      }
+      localStorage.removeItem('classsight_session');
+      window.location.href = 'login.html?logout=true';
+    }
+
+    function csvCell(value) {
+      const text = value == null ? '' : String(value);
+      const safeText = /^[\s]*[=+\-@]/.test(text) ? `'${text}` : text;
+      return `"${safeText.replace(/"/g, '""')}"`;
+    }
+
+    function downloadMyData() {
+      const status = document.getElementById('dataExportStatus');
+      if (!studentTelemetryLoaded || !studentTelemetry.length) {
+        status.textContent = telemetryLoadError || 'There is no recorded engagement data to download yet.';
+        return;
+      }
+
+      try {
+        const headers = [
+          'Recorded at',
+          'Class topic',
+          'Attention score',
+          'Eye direction',
+          'Head direction',
+          'Blink count'
+        ];
+        const rows = studentTelemetry
+          .slice()
+          .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))
+          .map(row => [
+            row.created_at,
+            studentMeetingTitles.get(String(row.meeting_id)) || 'Class session',
+            row.attention_score,
+            row.eye_dir,
+            row.head_dir,
+            row.blinks
+          ]);
+        const csv = [headers, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
+        const file = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'classsight-my-engagement-data.csv';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = `${rows.length} recorded samples exported.`;
+      } catch (error) {
+        console.error('Could not export student engagement data:', error);
+        status.textContent = `Could not export your data: ${error.message || 'unknown error'}`;
+      }
+    }
+  </script>
+</body>
+</html>

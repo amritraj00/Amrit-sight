@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Session — ClassSight Admin</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --ink: #111827;
+      --muted: #6b7280;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 860px) {
+      body { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 4px 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .brand-dot { width: 18px; height: 18px; background: var(--ink); border-radius: 4px; }
+    .nav-list { list-style: none; }
+    .nav-item {
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+      margin-bottom: 2px;
+      font-weight: 500;
+    }
+    .nav-item.active, .nav-item:hover { background: var(--bg); color: var(--ink); }
+    .sidebar-foot { font-size: 0.76rem; color: var(--muted); padding: 8px; border-top: 1px solid var(--border); }
+
+    .main { display: flex; flex-direction: column; }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .topbar h1 { font-size: 1.05rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+    .live-pill {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .live-pill.on { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+
+    .user-controls { display: flex; align-items: center; gap: 14px; font-size: 0.86rem; color: var(--muted); }
+    .btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover { background: #1f2937; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #115e59; }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--ink); }
+    .btn-outline:hover { background: var(--bg); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+
+    .content { padding: 20px 28px; max-width: 1240px; width: 100%; }
+
+    /* Session Launcher Bar */
+    .session-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .session-select { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .session-select select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.86rem;
+      background: var(--surface);
+      color: var(--ink);
+      min-width: 260px;
+    }
+    .timer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .timer-label { color: var(--muted); font-size: 0.7rem; }
+    .timer-value { padding: 6px 10px; border-radius: 6px; background: #102b35; color: #fff; font: 700 0.92rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Main Room Layout */
+    .room-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 980px) { .room-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Video Stage */
+    .stage {
+      background: #111827;
+      border-radius: 6px;
+      aspect-ratio: 16 / 9;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9ca3af;
+      font-size: 0.9rem;
+    }
+    .stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .stage.student-focused #focusedStudentVideo {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    .stage.student-focused #localVideo {
+      display: block;
+      position: absolute;
+      z-index: 3;
+      right: 14px;
+      bottom: 14px;
+      width: clamp(120px, 26%, 220px);
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border: 2px solid #fff;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    .stage.student-focused #stagePlaceholder { display: none !important; }
+    #focusedStudentPlaceholder {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      color: #e5e7eb;
+      background: #111827;
+      text-align: center;
+    }
+    .student-focus-exit {
+      position: absolute;
+      z-index: 4;
+      top: 12px;
+      right: 12px;
+      padding: 7px 10px;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 6px;
+      color: #fff;
+      background: rgba(17,24,39,.8);
+      cursor: pointer;
+    }
+    .student-focus-exit:hover { background: rgba(17,24,39,.96); }
+    .stage-overlay {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(17, 24, 39, 0.78);
+      color: #f9fafb;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+    }
+    .stage-status { position: absolute; z-index: 2; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+    .stage-status > span { padding: 3px 7px; border-radius: 99px; background: rgba(17,24,39,.8); color: #fff; font-size: 0.62rem; }
+    .stage-status .recording-status { background: #0e9ca5; font-weight: 700; }
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .control-group {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .control-item { display: grid; justify-items: center; gap: 5px; min-width: 56px; }
+    .control-caption { color: var(--muted); font-size: 0.7rem; }
+    .media-control {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: #e8eef3;
+      color: #263744;
+      cursor: pointer;
+    }
+    .media-control:hover:not(:disabled) { filter: brightness(0.95); transform: translateY(-1px); }
+    .media-control:disabled { cursor: not-allowed; opacity: 0.5; }
+    .media-control.is-off { background: #b42318; color: #fff; }
+    .media-control.is-active { background: var(--accent); color: #fff; }
+    .media-control svg { width: 22px; height: 22px; }
+    .media-control .icon-off { display: none; }
+    .media-control.is-off .icon-on { display: none; }
+    .media-control.is-off .icon-off { display: block; }
+    @media (max-width: 520px) {
+      .controls-row { justify-content: center; }
+      .controls-row > span { width: 100%; text-align: center; }
+    }
+
+    /* Topic Marker */
+    .topic-row { display: flex; gap: 8px; }
+    .topic-row input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .topic-row input:focus { border-color: var(--ink); }
+    .topic-log {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+
+    /* Live Engagement Table */
+    .metric-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .mini-kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .mini-kpi span { display: block; font-size: 0.74rem; color: var(--muted); }
+    .mini-kpi strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .student-media-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-bottom: 4px; }
+    .student-media-tile { position: relative; min-width: 0; padding: 5px; border: 1px solid #26424b; border-radius: 7px; background: #102b35; color: #fff; }
+    .student-media-tile.is-focused { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .student-media-heading { display: flex; align-items: center; justify-content: flex-start; gap: 4px; margin-bottom: 4px; }
+    .student-media-tile strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-size: 0.65rem; }
+    .student-media-focus { display: none; }
+    .student-media-focus[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .student-media-videos { display: grid; gap: 6px; }
+    .student-media-videos video { width: 100%; aspect-ratio: 1 / 1; background: #111827; border-radius: 5px; object-fit: cover; }
+    .student-media-waiting { display: grid; place-items: center; min-height: 52px; color: #c8d6da; font-size: 0.58rem; text-align: center; }
+    .student-media-score { position: absolute; z-index: 1; top: 5px; right: 5px; padding: 2px 4px; border-radius: 4px; background: var(--accent); color: #fff; font-size: 0.6rem; font-weight: 700; }
+    .low-attention-alert { margin: 0 0 10px; padding: 7px 9px; border: 1px solid #f3c7c7; border-radius: 6px; background: #fff1f1; color: #a61b1b; font-size: 0.73rem; }
+    .student-row-focus { padding: 3px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--accent); font-size: 0.66rem; cursor: pointer; }
+    .student-row-focus:disabled { cursor: not-allowed; opacity: 0.5; }
+
+    .engagement-table-scroll { overflow-x: auto; }
+    .engagement-table { min-width: 460px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
+    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.63rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.73rem; font-weight: 500; }
+    .tag-ok { background: var(--accent-soft); color: var(--accent); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); }
+    .tag-bad { background: var(--danger-bg); color: var(--danger); }
+    .tag-neutral { background: var(--bg); color: var(--muted); }
+
+    /* Chat */
+    .chat-box {
+      height: 150px;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+    .msg { margin-bottom: 7px; line-height: 1.4; }
+    .chat-quick-actions { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+    .chat-quick-action { padding: 4px 7px; border: 0; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 0.65rem; cursor: pointer; }
+    .chat-quick-action:disabled { cursor: not-allowed; opacity: 0.55; }
+    @media (max-width: 520px) { .metric-summary { grid-template-columns: 1fr; } }
+  </style>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="brand.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>ClassSight Admin</span>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item" onclick="location.href='admin_dashboard.html'">Analytics</li>
+        <li class="nav-item active" onclick="location.href='admin_meeting.html'">Live Session</li>
+        <li class="nav-item" onclick="location.href='admin_schedule.html'">Schedule Meeting</li>
+        <li class="nav-item" onclick="location.href='admin_roster.html'">Student Roster</li>
+        <li class="nav-item" onclick="location.href='admin_profile.html'">Profile</li>
+      </ul>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+        <svg class="theme-toggle-icon theme-toggle-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.6 8.6 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"></path></svg>
+        <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+        <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+      </button>
+    </div>
+    <div class="sidebar-foot">Group K4RGC0690 · Admin Portal</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1>
+        Conduct Live Session
+        <span id="liveBadge" class="live-pill">Offline</span>
+      </h1>
+      <div class="user-controls">
+        <span id="adminName">Admin</span>
+        <button class="btn btn-outline" onclick="logout()">Sign out</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Meeting Selector & Start/End Bar -->
+      <div class="session-bar">
+        <div class="session-select">
+          <select id="meetingSelect"></select>
+          <button id="startBtn" class="btn btn-accent" onclick="toggleSession()">Start Meeting</button>
+        </div>
+        <div class="timer"><span class="timer-label">Session time</span><strong class="timer-value" id="sessionTimer">00:00:00</strong></div>
+      </div>
+      <div id="meetingListStatus" role="status" aria-live="polite" style="margin:8px 0; color:var(--muted); font-size:0.8rem;"></div>
+
+      <div class="room-grid">
+        <!-- Left: Instructor Stage, Student Feed, and Topic Tagging -->
+        <div>
+          <section class="card">
+            <div class="stage">
+              <video id="localVideo" autoplay muted playsinline></video>
+              <video id="focusedStudentVideo" autoplay playsinline></video>
+              <div id="focusedStudentPlaceholder">Waiting for this student's camera feed.</div>
+              <button id="studentFocusExit" class="student-focus-exit" type="button" style="display:none;">Return to class</button>
+              <div id="stagePlaceholder">Camera is off. Start meeting or enable camera to broadcast.</div>
+              <div class="stage-status">
+                <span id="stageRecording" class="recording-status" hidden>REC <span id="stageTimer">00:00:00</span></span>
+                <span><span id="watchingCount">0</span> students watching</span>
+              </div>
+              <div class="stage-overlay" id="stageLabel">Instructor View</div>
+            </div>
+
+            <div class="controls-row">
+              <div class="control-group" role="group" aria-label="Live session controls">
+                <div class="control-item">
+                  <button id="camBtn" class="media-control is-off" type="button" onclick="toggleCamera()"
+                    aria-label="Turn camera on" title="Turn camera on" aria-pressed="false" disabled>
+                    <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="6.5" width="12.5" height="11" rx="2"></rect><path d="m15.5 10 5-3v10l-5-3"></path>
+                    </svg>
+                    <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="6.5" width="12.5" height="11" rx="2"></rect><path d="m15.5 10 5-3v10l-5-3M3 3l18 18"></path>
+                    </svg>
+                  </button>
+                  <span class="control-caption" id="camCaption">Camera off</span>
+                </div>
+                <div class="control-item">
+                  <button id="micBtn" class="media-control is-off" type="button" onclick="toggleMic()"
+                    aria-label="Unmute microphone" title="Unmute microphone" aria-pressed="false" disabled>
+                    <svg class="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M9 21h6"></path>
+                    </svg>
+                    <svg class="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M9 21h6M3 3l18 18"></path>
+                    </svg>
+                  </button>
+                  <span class="control-caption" id="micCaption">Muted</span>
+                </div>
+                <div class="control-item">
+                  <button id="shareBtn" class="media-control" type="button" onclick="toggleScreenShare()"
+                    aria-label="Share screen" title="Share screen" aria-pressed="false" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8M12 17v4M12 13V8m-3 3 3-3 3 3"></path>
+                    </svg>
+                  </button>
+                  <span class="control-caption" id="shareCaption">Share screen</span>
+                </div>
+              </div>
+              <span style="font-size:0.78rem; color:var(--muted);">Student media is shared only after consent</span>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-title">Student Live Feed (<span id="studentFeedCount">0</span>)</div>
+            <div id="studentMediaEmpty" style="color:var(--muted); font-size:0.76rem; margin-bottom:8px;">
+              Students appear here after joining; camera sharing is opt-in.
+            </div>
+            <div id="studentMediaGrid" class="student-media-grid"></div>
+            <div id="liveAudioTracks"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-title">
+              <span>Lecture Topic Marker</span>
+              <span style="font-size:0.76rem; font-weight:400; color:var(--muted);">Maps engagement drops to exact topics</span>
+            </div>
+            <div class="topic-row">
+              <input type="text" id="topicInput" placeholder="Enter topic being taught now" disabled />
+              <button id="markTopicButton" class="btn btn-primary" onclick="markTopic()" disabled>Set Topic</button>
+            </div>
+            <div class="topic-log" id="topicLog">
+              <span class="topic-empty">No topics marked yet.</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right: Live Telemetry & Class Chat -->
+        <div>
+          <section class="card">
+            <div class="card-title">
+              <span>Live Student Engagement</span>
+              <span style="font-size:0.75rem; font-weight:400; color:var(--muted);">Select Focus on a student for a one-to-one view</span>
+            </div>
+            <div class="metric-summary">
+              <div class="mini-kpi">
+                <span>Class Average</span>
+                <strong id="classAvg" style="color: var(--accent);">—</strong>
+                <span>last 5 min</span>
+              </div>
+              <div class="mini-kpi">
+                <span>Participants</span>
+                <strong id="partCount">0</strong>
+                <span id="participantNote">of enrolled students</span>
+              </div>
+              <div class="mini-kpi">
+                <span>Need attention</span>
+                <strong id="lowAttentionValue">—</strong>
+                <span>below 65%</span>
+              </div>
+            </div>
+
+            <div id="lowAttentionAlert" class="low-attention-alert" role="status" aria-live="polite" hidden></div>
+
+            <div class="engagement-table-scroll">
+              <table class="engagement-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Gaze / Pose</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="liveStudentsBody">
+                  <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:18px;">Start the meeting to receive live engagement telemetry.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-title">Session Chat & Announcements</div>
+            <div class="chat-box" id="chatBox">
+              <div class="msg" style="color:var(--muted);">Chat is ready. Post announcements or quick polls here.</div>
+            </div>
+            <div class="chat-quick-actions" role="group" aria-label="Quick class messages">
+              <button class="chat-quick-action" type="button" data-chat-message="Is this clear?" disabled>Is this clear?</button>
+              <button class="chat-quick-action" type="button" data-chat-message="Take a 5 minute break." disabled>5 minute break</button>
+              <button class="chat-quick-action" type="button" data-chat-message="It's question time. What would you like to ask?" disabled>Question time</button>
+            </div>
+            <div class="topic-row">
+              <input type="text" id="chatInput" placeholder="Message the class..." />
+              <button class="btn btn-outline" onclick="sendAnnouncement()">Send</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase JS & Config -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase_client.js"></script>
+  <script src="meeting_schedule_store.js"></script>
+  <script type="module" src="live_class.js"></script>
+
+  <script>
+    const session = JSON.parse(localStorage.getItem('classsight_session') || 'null');
+    if (!session || !session.verified || session.role !== 'admin') {
+      window.location.href = 'login.html';
+    } else {
+      document.getElementById('adminName').textContent = session.name;
+      document.getElementById('stageLabel').textContent = session.name + ' (Host)';
+    }
+
+    // Keep upcoming schedules separate from the ad-hoc start option.
+    const selectEl = document.getElementById('meetingSelect');
+    selectEl.innerHTML = '<option value="">Loading meetings…</option>';
+
+    function escapeHtml(value) {
+      return String(value || '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    async function loadMeetingOptions() {
+      let scheduledMeetings = [];
+      let scheduleError = null;
+      try {
+        scheduledMeetings = await window.classSightMeetings.listUpcoming();
+      } catch (error) {
+        scheduleError = error;
+        console.error('Could not load shared meeting schedules:', error);
+      }
+
+      const scheduledRows = scheduledMeetings
+        .sort((a, b) => Date.parse(a.scheduled_at || a.created_at) - Date.parse(b.scheduled_at || b.created_at));
+
+      const renderOption = (meeting, time) =>
+        `<option value="${escapeHtml(meeting.title)}">${escapeHtml(meeting.title)} — ${escapeHtml(time)}</option>`;
+      const scheduledOptions = scheduledRows.length
+        ? `<optgroup label="Scheduled meetings">${scheduledRows.map(meeting => {
+            const time = meeting.scheduled_at
+              ? `${new Date(meeting.scheduled_at).toLocaleString()} (${meeting.duration_minutes || 60} min)`
+              : 'Schedule date unavailable';
+            return renderOption(meeting, time);
+          }).join('')}</optgroup>`
+        : '';
+      selectEl.innerHTML = `${scheduledOptions}<option value="Instant Ad-Hoc Session">Instant Ad-Hoc Session (start now)</option>`;
+      if (!scheduledRows.length) selectEl.value = 'Instant Ad-Hoc Session';
+      document.getElementById('meetingListStatus').textContent = scheduleError
+        ? `Could not load shared meeting schedules: ${scheduleError.message}`
+        : scheduledRows.length
+          ? 'Upcoming scheduled meetings are available to start here.'
+          : 'Choose a scheduled meeting or start an ad-hoc session.';
+
+      const params = new URLSearchParams(window.location.search);
+      const startMeeting = params.get('startMeeting');
+      if (startMeeting) {
+        const selected = Array.from(selectEl.options).some(option => option.value === startMeeting);
+        if (selected) {
+          selectEl.value = startMeeting;
+          window.history.replaceState({}, '', window.location.pathname);
+          await toggleSession();
+        } else {
+          document.getElementById('meetingListStatus').textContent =
+            'The selected meeting was not found. Choose a meeting or start an ad-hoc session.';
+        }
+      }
+    }
+    loadMeetingOptions();
+    window.supabaseClient
+      .channel('admin-live-session-meetings')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'meetings' }, () => {
+        if (!isLive) loadMeetingOptions();
+      })
+      .subscribe();
+    window.classSightMeetings.subscribe(() => {
+      if (!isLive) loadMeetingOptions();
+    });
+
+    // Session state
+    let isLive = false;
+    let seconds = 0;
+    let clockTimer = null;
+    let telemetryTimer = null;
+    let cameraOn = false;
+    let micOn = false;
+    let screenShareOn = false;
+    let realtimeChannel = null;
+    let focusedStudentIdentity = '';
+    const studentFeed = new Map();
+    const participantIdentityByName = new Map();
+    const staleAfterMs = 15000;
+    let liveParticipantCount = 0;
+    let enrolledStudentCount = null;
+
+    function formatTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function renderParticipantSummary() {
+      document.getElementById('partCount').textContent = String(liveParticipantCount);
+      document.getElementById('studentFeedCount').textContent = String(liveParticipantCount);
+      document.getElementById('watchingCount').textContent = String(liveParticipantCount);
+      document.getElementById('participantNote').textContent = enrolledStudentCount === null
+        ? 'enrollment count unavailable'
+        : `of ${enrolledStudentCount} enrolled`;
+    }
+
+    async function loadEnrolledStudentCount() {
+      try {
+        const { count, error } = await window.supabaseClient
+          .from('profiles')
+          .select('full_name', { count: 'exact', head: true })
+          .eq('role', 'client');
+        if (error) throw error;
+        if (!Number.isInteger(count)) throw new Error('The student count was not returned.');
+        enrolledStudentCount = count;
+        renderParticipantSummary();
+      } catch (error) {
+        console.error('Could not load enrolled student count:', error);
+        document.getElementById('participantNote').textContent = 'enrollment count unavailable';
+      }
+    }
+
+    function updateMediaControls() {
+      const controls = [
+        {
+          button: document.getElementById('camBtn'),
+          caption: document.getElementById('camCaption'),
+          active: cameraOn,
+          onLabel: 'Turn camera on',
+          offLabel: 'Turn camera off',
+          onCaption: 'Camera on',
+          offCaption: 'Camera off',
+          mutedStyle: true
+        },
+        {
+          button: document.getElementById('micBtn'),
+          caption: document.getElementById('micCaption'),
+          active: micOn,
+          onLabel: 'Unmute microphone',
+          offLabel: 'Mute microphone',
+          onCaption: 'On',
+          offCaption: 'Muted',
+          mutedStyle: true
+        },
+        {
+          button: document.getElementById('shareBtn'),
+          caption: document.getElementById('shareCaption'),
+          active: screenShareOn,
+          onLabel: 'Share screen',
+          offLabel: 'Stop sharing screen',
+          onCaption: 'Sharing screen',
+          offCaption: 'Share screen',
+          mutedStyle: false
+        }
+      ];
+
+      for (const control of controls) {
+        const label = control.active ? control.offLabel : control.onLabel;
+        control.button.disabled = !isLive;
+        control.button.setAttribute('aria-label', label);
+        control.button.setAttribute('aria-pressed', String(control.active));
+        control.button.title = label;
+        control.button.classList.toggle('is-active', control.active && !control.mutedStyle);
+        control.button.classList.toggle('is-off', !control.active && control.mutedStyle);
+        control.caption.textContent = control.active ? control.onCaption : control.offCaption;
+      }
+      document.querySelectorAll('.chat-quick-action').forEach(button => {
+        button.disabled = !isLive;
+      });
+      document.getElementById('topicInput').disabled = !isLive;
+      document.getElementById('markTopicButton').disabled = !isLive;
+      document.getElementById('stageRecording').hidden = !isLive;
+    }
+
+    updateMediaControls();
+    loadEnrolledStudentCount();
+
+    function renderStudentFocusState() {
+      document.querySelectorAll('.student-media-tile').forEach(tile => {
+        const focused = tile.dataset.participantIdentity === focusedStudentIdentity;
+        tile.classList.toggle('is-focused', focused);
+        const button = tile.querySelector('.student-media-focus');
+        if (button) {
+          button.textContent = focused ? 'Focused' : 'Focus';
+          button.setAttribute('aria-pressed', String(focused));
+        }
+      });
+    }
+
+    function clearStudentFocus() {
+      if (typeof window.clearFocusedLiveStudent === 'function') window.clearFocusedLiveStudent();
+      focusedStudentIdentity = '';
+      document.querySelector('.stage').classList.remove('student-focused');
+      document.getElementById('stageLabel').textContent = 'Instructor View';
+      document.getElementById('studentFocusExit').style.display = 'none';
+      renderStudentFocusState();
+    }
+
+    function requestStudentFocus(identity, name) {
+      if (focusedStudentIdentity === identity) {
+        clearStudentFocus();
+        return;
+      }
+      try {
+        window.focusLiveStudent(identity);
+        focusedStudentIdentity = identity;
+        document.querySelector('.stage').classList.add('student-focused');
+        document.getElementById('stageLabel').textContent = `One-to-one · ${name}`;
+        document.getElementById('studentFocusExit').style.display = 'block';
+        renderStudentFocusState();
+      } catch (error) {
+        console.error('Could not focus student video:', error);
+        window.alert(error.message || 'Could not focus this student.');
+      }
+    }
+
+    document.getElementById('liveStudentsBody').addEventListener('click', event => {
+      const button = event.target.closest('.student-row-focus');
+      if (!button || !button.dataset.identity) return;
+      requestStudentFocus(button.dataset.identity, button.dataset.name);
+    });
+
+    window.onStudentFocusRequested = requestStudentFocus;
+    document.getElementById('studentFocusExit').addEventListener('click', clearStudentFocus);
+
+    function renderCohort() {
+      const students = Array.from(studentFeed.values())
+        .sort((a, b) => a.name.localeCompare(b.name));
+      const now = Date.now();
+      const recentScored = students.filter(student =>
+        now - student.receivedAt <= 5 * 60 * 1000 && Number.isFinite(student.score)
+      );
+      const lowAttention = recentScored.filter(student => student.score < 65);
+      const rows = students.map(student => {
+        const stale = now - student.receivedAt > staleAfterMs;
+        const cls = student.score == null ? 'tag-neutral'
+          : student.score >= 80 ? 'tag-ok'
+          : student.score >= 65 ? 'tag-warn' : 'tag-bad';
+        const status = stale ? 'Stale'
+          : student.score == null ? 'Reporting'
+          : student.score >= 80 ? 'Focused'
+          : student.score >= 65 ? 'Drifting' : 'Low';
+        const statusClass = stale || student.score == null ? 'tag-neutral'
+          : student.score >= 80 ? 'tag-ok'
+          : student.score >= 65 ? 'tag-warn' : 'tag-bad';
+        const state = stale ? 'No recent data'
+          : [student.eyeDir, student.headDir].filter(Boolean).join(' / ') || 'Reporting';
+        const score = Number.isFinite(student.score) ? `${Math.round(student.score)}%` : '—';
+        const updated = stale ? 'Stale' : `${Math.max(0, Math.floor((now - student.receivedAt) / 1000))}s ago`;
+        const identity = participantIdentityByName.get(student.name.toLocaleLowerCase());
+        const focusButton = identity
+          ? `<button type="button" class="student-row-focus" data-identity="${escapeHtml(identity)}" data-name="${escapeHtml(student.name)}">Focus</button>`
+          : '<button type="button" class="student-row-focus" disabled>Focus</button>';
+        return `
+          <tr>
+            <td><strong>${escapeHtml(student.name)}</strong></td>
+            <td style="color:var(--muted);">${escapeHtml(state)}</td>
+            <td><span class="tag ${cls}">${score}</span></td>
+            <td><span class="tag ${statusClass}">${status}</span></td>
+            <td style="color:var(--muted);">${updated}</td>
+            <td>${focusButton}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const tiles = Array.from(document.querySelectorAll('.student-media-tile'));
+      for (const student of students) {
+        const identity = participantIdentityByName.get(student.name.toLocaleLowerCase());
+        const tile = identity && tiles.find(item => item.dataset.participantIdentity === identity);
+        const scoreBadge = tile && tile.querySelector('.student-media-score');
+        if (!scoreBadge) continue;
+        scoreBadge.hidden = !Number.isFinite(student.score);
+        if (Number.isFinite(student.score)) scoreBadge.textContent = `${Math.round(student.score)}%`;
+      }
+
+      document.getElementById('liveStudentsBody').innerHTML = rows ||
+        `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:18px;">Waiting for students to opt in to camera sharing and attention analysis.</td></tr>`;
+      document.getElementById('classAvg').textContent = recentScored.length
+        ? `${Math.round(recentScored.reduce((total, student) => total + student.score, 0) / recentScored.length)}%`
+        : '—';
+      document.getElementById('lowAttentionValue').textContent = String(lowAttention.length);
+      const alert = document.getElementById('lowAttentionAlert');
+      alert.hidden = lowAttention.length === 0;
+      alert.textContent = lowAttention.length === 1
+        ? '1 student is below 65%. Check their tile or send a quick poll.'
+        : `${lowAttention.length} students are below 65%. Check their tiles or send a quick poll.`;
+    }
+
+    window.onLiveClassParticipants = participants => {
+      const liveParticipants = Array.isArray(participants) ? participants : [];
+      participantIdentityByName.clear();
+      for (const participant of liveParticipants) {
+        if (participant.name && participant.identity) {
+          participantIdentityByName.set(participant.name.trim().toLocaleLowerCase(), participant.identity);
+        }
+      }
+      liveParticipantCount = liveParticipants.length;
+      renderParticipantSummary();
+      document.getElementById('studentMediaEmpty').style.display = liveParticipants.length ? 'none' : 'block';
+      if (focusedStudentIdentity && !liveParticipants.some(participant => participant.identity === focusedStudentIdentity)) {
+        clearStudentFocus();
+      }
+      renderCohort();
+    };
+    window.onLiveClassScreenShareState = enabled => {
+      screenShareOn = enabled;
+      updateMediaControls();
+    };
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
+    }
+
+    function updateStudentFeed(item) {
+      if (!item || typeof item.student_name !== 'string' || !item.student_name.trim()) return;
+      const name = item.student_name.trim();
+      const key = name.toLocaleLowerCase();
+      const createdAt = Date.parse(item.created_at);
+      const receivedAt = Number.isFinite(createdAt) ? createdAt : Date.now();
+      const previous = studentFeed.get(key);
+      if (previous && previous.receivedAt > receivedAt) return;
+      studentFeed.set(key, {
+        name,
+        eyeDir: item.eye_dir || '',
+        headDir: item.head_dir || '',
+        score: item.attention_score != null && Number.isFinite(Number(item.attention_score))
+          ? Number(item.attention_score)
+          : null,
+        receivedAt
+      });
+      renderCohort();
+    }
+
+    async function setMeetingStatus(title, status) {
+      if (!window.supabaseClient) throw new Error('Supabase is unavailable.');
+      const existing = await window.supabaseClient
+        .from('meetings')
+        .select('id')
+        .eq('title', title)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (existing.error) throw existing.error;
+
+      if (existing.data) {
+        const update = { status };
+        if (status === 'active') update.created_at = new Date().toISOString();
+        const { error } = await window.supabaseClient.from('meetings').update(update).eq('id', existing.data.id);
+        if (error) throw error;
+      } else {
+        const { error } = await window.supabaseClient.from('meetings').insert({
+          title,
+          host_name: session.name,
+          status
+        });
+        if (error) throw error;
+      }
+    }
+
+    async function toggleSession() {
+      const btn = document.getElementById('startBtn');
+      const badge = document.getElementById('liveBadge');
+      const meetingTitle = document.getElementById('meetingSelect').value;
+
+      if (!isLive) {
+        if (!meetingTitle) {
+          window.alert('Wait for the meeting list to load, then select a class.');
+          return;
+        }
+        document.getElementById('partCount').textContent = '0';
+        try {
+          await setMeetingStatus(meetingTitle, 'active');
+          await window.startLiveClass('admin', meetingTitle);
+        } catch (error) {
+          console.error('Could not start live class:', error);
+          try {
+            await setMeetingStatus(meetingTitle, 'ended');
+          } catch (statusError) {
+            console.error('Could not reset meeting status after startup failure:', statusError);
+          }
+          window.alert(error.message || 'Could not start the live class.');
+          return;
+        }
+        studentFeed.clear();
+        isLive = true;
+        seconds = 0;
+        document.getElementById('sessionTimer').textContent = formatTime(seconds);
+        document.getElementById('stageTimer').textContent = formatTime(seconds);
+        btn.textContent = 'End Meeting';
+        btn.className = 'btn btn-danger';
+        badge.textContent = 'Live';
+        badge.classList.add('on');
+        screenShareOn = false;
+        updateMediaControls();
+
+        clockTimer = setInterval(() => {
+          seconds++;
+          document.getElementById('sessionTimer').textContent = formatTime(seconds);
+          document.getElementById('stageTimer').textContent = formatTime(seconds);
+        }, 1000);
+
+        renderCohort();
+        telemetryTimer = setInterval(renderCohort, 3000);
+        document.getElementById('chatBox').replaceChildren();
+        document.getElementById('topicLog').replaceChildren();
+        const emptyTopic = document.createElement('span');
+        emptyTopic.className = 'topic-empty';
+        emptyTopic.textContent = 'No topics marked yet.';
+        document.getElementById('topicLog').appendChild(emptyTopic);
+
+        if (window.supabaseClient) {
+          try {
+            realtimeChannel = window.supabaseClient
+              .channel('realtime:attention_telemetry')
+              .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'attention_telemetry' }, payload => {
+                updateStudentFeed(payload.new);
+              })
+              .subscribe(status => {
+                if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                  console.error('Student telemetry subscription failed:', status);
+                }
+              });
+
+            const since = new Date(Date.now() - staleAfterMs).toISOString();
+            const { data, error } = await window.supabaseClient
+              .from('attention_telemetry')
+              .select('student_name,eye_dir,head_dir,attention_score,created_at')
+              .gte('created_at', since)
+              .order('created_at', { ascending: false })
+              .limit(500);
+            if (error) throw error;
+            (data || []).forEach(updateStudentFeed);
+          } catch (err) {
+            console.error('Could not load live student telemetry:', err);
+          }
+        }
+      } else {
+        try {
+          await setMeetingStatus(meetingTitle, 'ended');
+        } catch (error) {
+          console.error('Could not update meeting status:', error);
+          window.alert('Could not update the meeting status. The live room will still be closed.');
+        }
+        isLive = false;
+        clearInterval(clockTimer);
+        clearInterval(telemetryTimer);
+        studentFeed.clear();
+        if (realtimeChannel && window.supabaseClient) {
+          window.supabaseClient.removeChannel(realtimeChannel);
+          realtimeChannel = null;
+        }
+        await stopMedia();
+        await window.stopLiveClass();
+        btn.textContent = 'Start Meeting';
+        btn.className = 'btn btn-accent';
+        badge.textContent = 'Offline';
+        badge.classList.remove('on');
+        document.getElementById('classAvg').textContent = '—';
+        document.getElementById('partCount').textContent = '0';
+        document.getElementById('lowAttentionValue').textContent = '—';
+        document.getElementById('lowAttentionAlert').hidden = true;
+        screenShareOn = false;
+        updateMediaControls();
+        document.getElementById('liveStudentsBody').innerHTML =
+          `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:18px;">Session ended. Engagement summary saved to Analytics.</td></tr>`;
+      }
+    }
+
+    async function toggleCamera() {
+      if (!isLive) return;
+      const nextState = !cameraOn;
+      try {
+        await window.setTeacherCameraEnabled(nextState);
+        cameraOn = nextState;
+        updateMediaControls();
+      } catch (err) {
+        console.error('Could not change teacher camera state:', err);
+        window.alert(err.message || 'Could not change the camera state.');
+      }
+    }
+
+    async function toggleScreenShare() {
+      if (!isLive) {
+        return;
+      }
+      try {
+        const nextState = !screenShareOn;
+        await window.setLiveClassScreenShare(nextState);
+        screenShareOn = nextState;
+        updateMediaControls();
+      } catch (error) {
+        console.error('Could not change screen sharing state:', error);
+        window.alert(error.message || 'Could not change screen sharing.');
+      }
+    }
+
+    async function stopMedia() {
+      if (isLive && window.setTeacherMediaEnabled) {
+        try {
+          await window.setTeacherMediaEnabled(false);
+        } catch (error) {
+          console.error('Could not disable teacher media:', error);
+        }
+      }
+      cameraOn = false;
+      micOn = false;
+      document.getElementById('localVideo').style.display = 'none';
+      document.getElementById('stagePlaceholder').style.display = 'block';
+      updateMediaControls();
+    }
+
+    async function toggleMic() {
+      if (!isLive) return;
+      const nextState = !micOn;
+      try {
+        await window.setTeacherMicEnabled(nextState);
+        micOn = nextState;
+        updateMediaControls();
+      } catch (error) {
+        console.error('Could not change teacher microphone state:', error);
+        window.alert(error.message || 'Could not change the microphone state.');
+      }
+    }
+
+    function markTopic() {
+      if (!isLive) return;
+      const input = document.getElementById('topicInput');
+      const topic = input.value.trim();
+      if (!topic) return;
+      const stamp = formatTime(seconds).slice(3);
+      const log = document.getElementById('topicLog');
+      if (log.querySelector('.topic-empty')) log.replaceChildren();
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = `${stamp} · ${topic}`;
+      log.appendChild(chip);
+      input.value = '';
+    }
+
+    async function sendAnnouncement() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      try {
+        await window.sendLiveClassChat(text);
+        appendTeacherChatMessage(session.name, text);
+        input.value = '';
+      } catch (error) {
+        console.error('Could not send class message:', error);
+        window.alert(error.message || 'Could not send your message.');
+      }
+    }
+
+    document.querySelectorAll('.chat-quick-action').forEach(button => {
+      button.addEventListener('click', () => {
+        if (!isLive) return;
+        document.getElementById('chatInput').value = button.dataset.chatMessage;
+        sendAnnouncement();
+      });
+    });
+
+    document.getElementById('chatInput').addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      sendAnnouncement();
+    });
+
+    function appendTeacherChatMessage(sender, text) {
+      const box = document.getElementById('chatBox');
+      const message = document.createElement('div');
+      message.className = 'msg';
+      const name = document.createElement('strong');
+      name.textContent = `${sender}: `;
+      message.append(name, document.createTextNode(text));
+      box.appendChild(message);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.onLiveClassChatMessage = message =>
+      appendTeacherChatMessage(message.sender, message.text);
+
+    async function logout() {
+      await stopMedia();
+      await window.stopLiveClass();
+      try {
+        if (window.supabaseClient && window.supabaseClient.auth) {
+          await window.supabaseClient.auth.signOut();
+        }
+      } catch (err) {
+        console.warn("Sign out error:", err);
+      }
+      localStorage.removeItem('classsight_session');
+      window.location.href = 'login.html?logout=true';
+    }
+  </script>
+</body>
+</html>

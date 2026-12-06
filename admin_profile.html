@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile — ClassSight Admin</title>
+  <style>
+    :root {
+      --bg: #f3f7f6;
+      --surface: #fff;
+      --border: #dce7e4;
+      --ink: #142a36;
+      --muted: #647985;
+      --accent: #087f75;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (max-width: 860px) {
+      body { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 16px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 16px;
+      padding: 4px 8px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .brand-dot { width: 18px; height: 18px; border-radius: 4px; background: var(--ink); }
+    .nav-list { list-style: none; }
+    .nav-item {
+      margin-bottom: 2px;
+      padding: 9px 10px;
+      border-radius: 6px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .nav-item.active, .nav-item:hover { background: var(--bg); color: var(--ink); }
+    .sidebar-foot { padding: 8px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.76rem; }
+    .main { display: flex; min-width: 0; flex-direction: column; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar h1 { font-size: 1.05rem; font-weight: 600; }
+    .user-controls { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 0.86rem; }
+    .btn {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 500;
+    }
+    .btn:hover { background: var(--bg); }
+    .content { width: 100%; max-width: 920px; padding: 28px; }
+    .profile-card { padding: 24px; }
+    .profile-heading { margin-bottom: 20px; }
+    .profile-heading h2 { font-size: 1rem; }
+    .profile-heading p { margin-top: 4px; color: var(--muted); font-size: 0.84rem; }
+    .profile-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fbfa;
+    }
+    .profile-avatar {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      background: #d7ed9f;
+      color: var(--ink);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .profile-identity-copy { min-width: 0; }
+    .profile-identity-copy strong { display: block; overflow-wrap: anywhere; font-size: 1rem; }
+    .profile-identity-copy span { display: block; margin-top: 4px; overflow-wrap: anywhere; color: var(--muted); font-size: 0.83rem; }
+    .profile-role {
+      margin-left: auto;
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: #e8f5f1;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .profile-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .profile-detail { padding: 14px; border: 1px solid var(--border); border-radius: 9px; }
+    .profile-detail span { display: block; margin-bottom: 5px; color: var(--muted); font-size: 0.75rem; }
+    .profile-detail strong { overflow-wrap: anywhere; font-size: 0.88rem; font-weight: 600; }
+    @media (max-width: 560px) {
+      .topbar { padding: 14px; }
+      .content { padding: 16px 12px; }
+      .profile-card { padding: 16px; }
+      .profile-details { grid-template-columns: 1fr; }
+      .profile-identity { padding: 13px; }
+    }
+  </style>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="brand.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>ClassSight Admin</span>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item" onclick="location.href='admin_dashboard.html'">Analytics</li>
+        <li class="nav-item" onclick="location.href='admin_meeting.html'">Live Session</li>
+        <li class="nav-item" onclick="location.href='admin_schedule.html'">Schedule Meeting</li>
+        <li class="nav-item" onclick="location.href='admin_roster.html'">Student Roster</li>
+        <li class="nav-item active" aria-current="page">Profile</li>
+      </ul>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+        <svg class="theme-toggle-icon theme-toggle-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.6 8.6 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"></path></svg>
+        <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+        <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+      </button>
+    </div>
+    <div class="sidebar-foot">Group K4RGC0690 · Admin Portal</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1>Profile</h1>
+      <div class="user-controls">
+        <span id="adminName">Admin</span>
+        <button class="btn" type="button" onclick="logout()">Sign out</button>
+      </div>
+    </header>
+    <main class="content">
+      <section class="card profile-card" aria-labelledby="profileSectionTitle">
+        <div class="profile-heading">
+          <h2 id="profileSectionTitle">Profile information</h2>
+          <p>Your ClassSight administrator account details.</p>
+        </div>
+        <div class="profile-identity">
+          <div class="profile-avatar" id="profileInitials" aria-hidden="true">A</div>
+          <div class="profile-identity-copy">
+            <strong id="profileDisplayName">Admin</strong>
+            <span id="profileEmail">Email unavailable</span>
+          </div>
+          <span class="profile-role">Administrator</span>
+        </div>
+        <div class="profile-details">
+          <div class="profile-detail">
+            <span>Full name</span>
+            <strong id="profileNameValue">Admin</strong>
+          </div>
+          <div class="profile-detail">
+            <span>Email address</span>
+            <strong id="profileEmailValue">Email unavailable</strong>
+          </div>
+          <div class="profile-detail">
+            <span>Account role</span>
+            <strong>Administrator</strong>
+          </div>
+          <div class="profile-detail">
+            <span>Account status</span>
+            <strong>Verified</strong>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase_client.js"></script>
+  <script>
+    let session = null;
+    try {
+      session = JSON.parse(localStorage.getItem('classsight_session') || 'null');
+    } catch (error) {
+      console.error('Could not read the signed-in profile:', error);
+    }
+
+    if (!session || !session.verified || session.role !== 'admin') {
+      window.location.href = 'login.html';
+    } else {
+      const name = typeof session.name === 'string' && session.name.trim()
+        ? session.name.trim()
+        : 'Admin';
+      const email = typeof session.email === 'string' && session.email.trim()
+        ? session.email.trim()
+        : 'Email unavailable';
+      const initials = name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toLocaleUpperCase();
+      document.getElementById('adminName').textContent = name;
+      document.getElementById('profileDisplayName').textContent = name;
+      document.getElementById('profileNameValue').textContent = name;
+      document.getElementById('profileEmail').textContent = email;
+      document.getElementById('profileEmailValue').textContent = email;
+      document.getElementById('profileInitials').textContent = initials || 'A';
+    }
+
+    async function logout() {
+      try {
+        if (window.supabaseClient && window.supabaseClient.auth) {
+          const { error } = await window.supabaseClient.auth.signOut();
+          if (error) throw error;
+        }
+      } catch (error) {
+        console.warn('Could not sign out from Supabase:', error);
+      }
+      localStorage.removeItem('classsight_session');
+      window.location.href = 'login.html?logout=true';
+    }
+  </script>
+</body>
+</html>

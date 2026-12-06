@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — ClassSight</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --border: #e2e5ea;
+      --ink: #111827;
+      --muted: #6b7280;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --info-bg: #f0fdfa;
+      --success-bg: #f0fdf4;
+      --success: #15803d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+    }
+    @media (max-width: 860px) {
+      body { grid-template-columns: 1fr; }
+      .left-panel { display: none; }
+    }
+
+    .left-panel {
+      background: #111827;
+      color: #f9fafb;
+      padding: 48px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid #1f2937;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .logo-mark {
+      width: 24px;
+      height: 24px;
+      background: var(--accent);
+      border-radius: 5px;
+      display: inline-block;
+    }
+    .hero-copy { max-width: 440px; }
+    .hero-copy h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+    }
+    .hero-copy p {
+      color: #9ca3af;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .meta-footer {
+      font-size: 0.8rem;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #1f2937;
+      padding-top: 20px;
+    }
+
+    .right-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      background: var(--surface);
+    }
+    .form-wrap { width: 100%; max-width: 380px; }
+    .form-header { margin-bottom: 24px; }
+    .form-header h2 { font-size: 1.4rem; font-weight: 600; letter-spacing: -0.02em; }
+    .form-header p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      margin-bottom: 20px;
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Mode tabs: Sign In / Sign Up */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin-bottom: 20px;
+    }
+    .mode-tabs button {
+      border: none;
+      background: transparent;
+      padding: 10px 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .mode-tabs button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus { border-color: var(--accent); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 9px 14px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .notice {
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      margin-bottom: 16px;
+      display: none;
+      line-height: 1.45;
+    }
+    .notice.error { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .notice.info { background: var(--info-bg); color: var(--accent-hover); border: 1px solid #99f6e4; }
+    .notice.success { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
+
+    .hidden { display: none !important; }
+  </style>
+  <link rel="stylesheet" href="brand.css" />
+</head>
+<body class="auth-page">
+  <aside class="left-panel">
+    <div class="logo">
+      <span class="logo-mark"></span>
+      <span>ClassSight</span>
+    </div>
+    <div class="hero-copy">
+      <h1>Classroom engagement, measured privately on-device.</h1>
+      <p>
+        Track live session attendance and engagement. Student video stays private unless a student explicitly chooses to share it during a live class.
+      </p>
+    </div>
+    <div class="meta-footer">
+      <span>Project Group K4RGC0690</span>
+      <span>On-Device Processing Enabled</span>
+    </div>
+  </aside>
+
+  <main class="right-panel">
+    <div class="form-wrap">
+      <div class="form-header">
+        <h2 id="formTitle">Sign in to your workspace</h2>
+        <p id="formSubtitle">Select your role and enter your credentials.</p>
+      </div>
+
+      <!-- Sign In / Sign Up tabs -->
+      <div class="mode-tabs">
+        <button type="button" class="active" onclick="setMode('signin')">Sign In</button>
+        <button type="button" onclick="setMode('signup')">Sign Up</button>
+      </div>
+
+      <!-- Role selector -->
+      <div class="segmented">
+        <button type="button" class="active" onclick="setRole('client')">Client (Student)</button>
+        <button type="button" onclick="setRole('admin')">Admin (Instructor)</button>
+      </div>
+
+      <div id="noticeBox" class="notice"></div>
+
+      <!-- SIGN IN FORM -->
+      <form id="signinForm">
+        <div class="field">
+          <label for="siEmail">Institutional Email</label>
+          <input type="email" id="siEmail" placeholder="student@classsight.edu" required />
+        </div>
+        <div class="field">
+          <label for="siPassword">Password</label>
+          <input type="password" id="siPassword" placeholder="••••••••" required />
+        </div>
+        <div class="field hidden" id="siAdminKeyField">
+          <label for="siAdminKey">Administrator Access Key</label>
+          <input type="text" id="siAdminKey" placeholder="ADM-2026" />
+        </div>
+        <button type="submit" class="btn-primary" id="siBtn">Sign In</button>
+      </form>
+
+      <!-- SIGN UP FORM -->
+      <form id="signupForm" class="hidden">
+        <div class="field">
+          <label for="suFullName">Full Name</label>
+          <input type="text" id="suFullName" placeholder="Yash Kishor Agrawal" required />
+        </div>
+        <div class="field">
+          <label for="suEmail">Institutional Email</label>
+          <input type="email" id="suEmail" placeholder="student@classsight.edu" required />
+        </div>
+        <div class="field">
+          <label for="suPassword">Password (min 6 characters)</label>
+          <input type="password" id="suPassword" placeholder="••••••••" minlength="6" required />
+        </div>
+        <div class="field hidden" id="suAdminKeyField">
+          <label for="suAdminKey">Administrator Access Key</label>
+          <input type="text" id="suAdminKey" placeholder="ADM-2026" />
+        </div>
+        <button type="submit" class="btn-primary" id="suBtn">Create Account</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Supabase JS Library & Config -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase_client.js"></script>
+
+  <script>
+    const sb = window.supabaseClient;
+    let currentMode = 'signin';   // 'signin' or 'signup'
+    let currentRole = 'client';   // 'client' or 'admin'
+    const ADMIN_KEY = 'ADM-2026';
+
+    // ── helpers ──────────────────────────────────────────────
+    function showNotice(msg, type) {
+      const el = document.getElementById('noticeBox');
+      el.textContent = msg;
+      el.className = 'notice ' + type;
+      el.style.display = 'block';
+    }
+    function hideNotice() {
+      document.getElementById('noticeBox').style.display = 'none';
+    }
+    function setLoading(btn, loading) {
+      btn.disabled = loading;
+      btn.textContent = loading ? 'Please wait…' : (currentMode === 'signin' ? 'Sign In' : 'Create Account');
+    }
+
+    // ── mode toggle ─────────────────────────────────────────
+    function setMode(mode) {
+      currentMode = mode;
+      const tabs = document.querySelectorAll('.mode-tabs button');
+      tabs[0].classList.toggle('active', mode === 'signin');
+      tabs[1].classList.toggle('active', mode === 'signup');
+
+      document.getElementById('signinForm').classList.toggle('hidden', mode !== 'signin');
+      document.getElementById('signupForm').classList.toggle('hidden', mode !== 'signup');
+
+      document.getElementById('formTitle').textContent =
+        mode === 'signin' ? 'Sign in to your workspace' : 'Create a new account';
+      document.getElementById('formSubtitle').textContent =
+        mode === 'signin' ? 'Select your role and enter your credentials.' : 'Fill in your details to get started.';
+
+      hideNotice();
+      updateAdminKeyVisibility();
+    }
+
+    // ── role toggle ─────────────────────────────────────────
+    function setRole(role) {
+      currentRole = role;
+      const btns = document.querySelectorAll('.segmented button');
+      btns[0].classList.toggle('active', role === 'client');
+      btns[1].classList.toggle('active', role === 'admin');
+      hideNotice();
+      updateAdminKeyVisibility();
+    }
+
+    function updateAdminKeyVisibility() {
+      const isAdmin = currentRole === 'admin';
+      document.getElementById('siAdminKeyField').classList.toggle('hidden', !isAdmin);
+      document.getElementById('suAdminKeyField').classList.toggle('hidden', !isAdmin);
+
+      // Update email placeholders
+      const ph = isAdmin ? 'admin@classsight.edu' : 'student@classsight.edu';
+      document.getElementById('siEmail').placeholder = ph;
+      document.getElementById('suEmail').placeholder = ph;
+    }
+
+    // ── SIGN IN ─────────────────────────────────────────────
+    document.getElementById('signinForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('siEmail').value.trim().toLowerCase();
+      const pass  = document.getElementById('siPassword').value;
+      const key   = document.getElementById('siAdminKey').value.trim();
+      const btn   = document.getElementById('siBtn');
+
+      // Admin key gate
+      if (currentRole === 'admin' && key !== ADMIN_KEY) {
+        showNotice('Administrator Access Key is invalid.', 'error');
+        return;
+      }
+
+      setLoading(btn, true);
+
+      // 1. Sign in via Supabase Auth
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+      if (error) {
+        setLoading(btn, false);
+        showNotice(error.message, 'error');
+        return;
+      }
+
+      // 2. Fetch profile to get role & full_name
+      const { data: profile, error: profErr } = await sb
+        .from('profiles')
+        .select('role, full_name')
+        .eq('id', data.user.id)
+        .maybeSingle();
+
+      if (profErr || !profile) {
+        setLoading(btn, false);
+        showNotice('Profile not found. Contact your administrator or sign up first.', 'error');
+        return;
+      }
+
+      // 3. Guard against role mismatch
+      if (profile.role !== currentRole) {
+        setLoading(btn, false);
+        showNotice(`This account is registered as "${profile.role}". Switch to the correct role tab.`, 'error');
+        return;
+      }
+
+      // 4. Store session & redirect
+      localStorage.setItem('classsight_session', JSON.stringify({
+        role: profile.role,
+        name: profile.full_name,
+        email: email,
+        user_id: data.user.id,
+        verified: true,
+        loginTime: new Date().toISOString()
+      }));
+
+      window.location.href = profile.role === 'admin'
+        ? 'admin_dashboard.html'
+        : 'client_dashboard.html';
+    });
+
+    // ── SIGN UP ─────────────────────────────────────────────
+    document.getElementById('signupForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('suFullName').value.trim();
+      const email    = document.getElementById('suEmail').value.trim().toLowerCase();
+      const pass     = document.getElementById('suPassword').value;
+      const key      = document.getElementById('suAdminKey').value.trim();
+      const btn      = document.getElementById('suBtn');
+
+      if (!fullName) { showNotice('Please enter your full name.', 'error'); return; }
+
+      // Admin key gate
+      if (currentRole === 'admin' && key !== ADMIN_KEY) {
+        showNotice('Administrator Access Key is invalid.', 'error');
+        return;
+      }
+
+      setLoading(btn, true);
+
+      // 1. Create user in Supabase Auth
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password: pass,
+        options: {
+          emailRedirectTo: window.location.origin + '/login.html',
+          data: { full_name: fullName, role: currentRole }
+        }
+      });
+      if (error) {
+        setLoading(btn, false);
+        showNotice(error.message, 'error');
+        return;
+      }
+
+      // 2. Insert profile row
+      const { error: insErr } = await sb
+        .from('profiles')
+        .upsert({
+          id: data.user.id,
+          email: email,
+          full_name: fullName,
+          role: currentRole
+        }, { onConflict: 'id' });
+
+      if (insErr) {
+        setLoading(btn, false);
+        showNotice('Account created but profile save failed: ' + insErr.message, 'error');
+        return;
+      }
+
+      setLoading(btn, false);
+
+      // If Supabase email confirmation is OFF → auto-login
+      if (data.session) {
+        localStorage.setItem('classsight_session', JSON.stringify({
+          role: currentRole,
+          name: fullName,
+          email: email,
+          user_id: data.user.id,
+          verified: true,
+          loginTime: new Date().toISOString()
+        }));
+        window.location.href = currentRole === 'admin'
+          ? 'admin_dashboard.html'
+          : 'client_dashboard.html';
+      } else {
+        // Email confirmation is ON → tell user to verify
+        showNotice('Account created! Check your email to confirm, then sign in.', 'success');
+        setMode('signin');
+      }
+    });
+
+    // ── On load: handle email verification callback & existing session ──
+    (async function handleAuthRedirect() {
+      // 0. If user explicitly navigated with logout param, sign out and stay on login
+      if (window.location.search.includes('logout=true')) {
+        try {
+          if (sb && sb.auth) {
+            await sb.auth.signOut();
+          }
+        } catch (e) {
+          console.warn("Signout on load error:", e);
+        }
+        localStorage.removeItem('classsight_session');
+        history.replaceState(null, '', window.location.pathname);
+        showNotice('You have been signed out successfully.', 'info');
+        return;
+      }
+
+      // 1. Check if URL has #access_token (email verification / magic link callback)
+      const hash = window.location.hash;
+      if (hash && hash.includes('access_token')) {
+        // Parse the hash fragment into key-value pairs
+        const params = new URLSearchParams(hash.substring(1));
+        const accessToken = params.get('access_token');
+        const refreshToken = params.get('refresh_token');
+        const type = params.get('type'); // 'signup', 'recovery', 'magiclink'
+
+        if (accessToken && refreshToken) {
+          // Set the session in Supabase client using the tokens from the URL
+          const { data, error } = await sb.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken
+          });
+
+          // Clean the URL (remove the hash fragment)
+          history.replaceState(null, '', window.location.pathname);
+
+          if (error) {
+            showNotice('Email verification failed: ' + error.message, 'error');
+            return;
+          }
+
+          if (data.session) {
+            // Fetch or create profile and redirect
+            const { data: profile } = await sb
+              .from('profiles')
+              .select('role, full_name')
+              .eq('id', data.session.user.id)
+              .maybeSingle();
+
+            if (profile) {
+              localStorage.setItem('classsight_session', JSON.stringify({
+                role: profile.role,
+                name: profile.full_name,
+                email: data.session.user.email,
+                user_id: data.session.user.id,
+                verified: true,
+                loginTime: new Date().toISOString()
+              }));
+
+              showNotice('Email verified successfully! Redirecting…', 'success');
+              setTimeout(() => {
+                window.location.href = profile.role === 'admin'
+                  ? 'admin_dashboard.html'
+                  : 'client_dashboard.html';
+              }, 800);
+              return;
+            } else {
+              // Profile doesn't exist yet — show success and ask to sign in
+              showNotice('Email verified! Please sign in to continue.', 'success');
+              return;
+            }
+          }
+        }
+      }
+
+      // 2. Normal session check — if already logged in, redirect
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        const { data: profile } = await sb
+          .from('profiles')
+          .select('role, full_name')
+          .eq('id', session.user.id)
+          .maybeSingle();
+        if (profile) {
+          localStorage.setItem('classsight_session', JSON.stringify({
+            role: profile.role,
+            name: profile.full_name,
+            email: session.user.email,
+            user_id: session.user.id,
+            verified: true,
+            loginTime: new Date().toISOString()
+          }));
+          window.location.href = profile.role === 'admin'
+            ? 'admin_dashboard.html'
+            : 'client_dashboard.html';
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

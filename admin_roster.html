@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Roster — ClassSight Admin</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --ink: #111827;
+      --muted: #6b7280;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 860px) {
+      body { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 4px 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .brand-dot { width: 18px; height: 18px; background: var(--ink); border-radius: 4px; }
+    .nav-list { list-style: none; }
+    .nav-item {
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+      margin-bottom: 2px;
+      font-weight: 500;
+    }
+    .nav-item.active, .nav-item:hover { background: var(--bg); color: var(--ink); }
+    .sidebar-foot { font-size: 0.76rem; color: var(--muted); padding: 8px; border-top: 1px solid var(--border); }
+
+    .main { display: flex; flex-direction: column; }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .topbar h1 { font-size: 1.05rem; font-weight: 600; }
+    .user-controls { display: flex; align-items: center; gap: 14px; font-size: 0.86rem; color: var(--muted); }
+    .btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--ink); }
+    .btn-outline:hover { background: var(--bg); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .btn-sent { background: var(--accent-soft); color: var(--accent); border-color: #99f6e4; cursor: default; }
+
+    .content { padding: 24px 28px; max-width: 1180px; width: 100%; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 1.55rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filters input, .filters select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+    }
+    .filters input:focus, .filters select:focus { border-color: var(--ink); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
+    .tag-ok { background: var(--accent-soft); color: var(--accent); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); }
+    .tag-bad { background: var(--danger-bg); color: var(--danger); }
+  </style>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="brand.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>ClassSight Admin</span>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item" onclick="location.href='admin_dashboard.html'">Analytics</li>
+        <li class="nav-item" onclick="location.href='admin_meeting.html'">Live Session</li>
+        <li class="nav-item" onclick="location.href='admin_schedule.html'">Schedule Meeting</li>
+        <li class="nav-item active" onclick="location.href='admin_roster.html'">Student Roster</li>
+        <li class="nav-item" onclick="location.href='admin_profile.html'">Profile</li>
+      </ul>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+        <svg class="theme-toggle-icon theme-toggle-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.6 8.6 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"></path></svg>
+        <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+        <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+      </button>
+    </div>
+    <div class="sidebar-foot">Group K4RGC0690 · Admin Portal</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1>Student Roster</h1>
+      <div class="user-controls">
+        <span id="adminName">Admin</span>
+        <button class="btn btn-outline" onclick="logout()">Sign out</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Total Students</div>
+          <div class="kpi-val" id="totalCount">6</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Attentive (80%+)</div>
+          <div class="kpi-val" style="color: var(--accent);" id="okCount">4</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Needs Review</div>
+          <div class="kpi-val" style="color: var(--warn);" id="warnCount">1</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">At Risk (&lt;60%)</div>
+          <div class="kpi-val" style="color: var(--danger);" id="riskCount">1</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="toolbar">
+          <strong style="font-size:0.95rem;">Enrolled Cohort</strong>
+          <div class="filters">
+            <input type="text" id="searchInput" placeholder="Search name, ID, or concept..." oninput="applyFilters()" style="width:230px;" />
+            <select id="statusFilter" onchange="applyFilters()">
+              <option value="all">All Statuses</option>
+              <option value="Attentive">Attentive</option>
+              <option value="Needs Review">Needs Review</option>
+              <option value="At Risk">At Risk</option>
+            </select>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Reg. ID</th>
+              <th>Student Name</th>
+              <th>Meetings Attended</th>
+              <th>Avg. Engagement</th>
+              <th>Flagged Concept</th>
+              <th>Status</th>
+              <th style="text-align:right;">Remediation</th>
+            </tr>
+          </thead>
+          <tbody id="rosterBody"></tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+
+  <!-- Supabase JS & Config -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase_client.js"></script>
+
+  <script>
+    const session = JSON.parse(localStorage.getItem('classsight_session') || 'null');
+    if (!session || !session.verified || session.role !== 'admin') {
+      window.location.href = 'login.html';
+    } else {
+      document.getElementById('adminName').textContent = session.name;
+    }
+
+    const students = [
+      { id: '12306055', name: 'Yash Kishor Agrawal',  attended: '24 / 28', score: 84, weak: 'Gradient Descent', status: 'Attentive',    sent: false },
+      { id: '12309038', name: 'Amrit Raj',            attended: '26 / 28', score: 91, weak: '—',                status: 'Attentive',    sent: false },
+      { id: '12309926', name: 'Avanish Kumar Tiwari', attended: '21 / 28', score: 63, weak: 'Backpropagation',  status: 'Needs Review', sent: false },
+      { id: '12305279', name: 'Shalini Kashyap',      attended: '27 / 28', score: 88, weak: '—',                status: 'Attentive',    sent: false },
+      { id: '12303953', name: 'Akash Kumar',          attended: '19 / 28', score: 56, weak: 'Loss Functions',   status: 'At Risk',      sent: false },
+      { id: '12308630', name: 'Gulfam Noori',         attended: '25 / 28', score: 82, weak: 'Regularization',   status: 'Attentive',    sent: false }
+    ];
+
+    function render(list) {
+      const tbody = document.getElementById('rosterBody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--muted);">No matching students found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(s => {
+        const cls = s.score >= 80 ? 'tag-ok' : s.score >= 60 ? 'tag-warn' : 'tag-bad';
+        const actionBtn = s.weak === '—'
+          ? `<span style="color:var(--muted); font-size:0.78rem;">No action needed</span>`
+          : s.sent
+            ? `<button class="btn btn-sm btn-sent" disabled>Plan Sent</button>`
+            : `<button class="btn btn-outline btn-sm" onclick="sendPlan('${s.id}')">Push Remediation</button>`;
+
+        return `
+          <tr>
+            <td style="font-family:monospace; color:var(--muted);">${s.id}</td>
+            <td><strong>${s.name}</strong></td>
+            <td style="font-variant-numeric:tabular-nums;">${s.attended}</td>
+            <td style="font-variant-numeric:tabular-nums;">${s.score}%</td>
+            <td>${s.weak}</td>
+            <td><span class="tag ${cls}">${s.status}</span></td>
+            <td style="text-align:right;">${actionBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      const filtered = students.filter(s => {
+        const matchesText = s.name.toLowerCase().includes(q) || s.id.includes(q) || s.weak.toLowerCase().includes(q);
+        const matchesStatus = status === 'all' || s.status === status;
+        return matchesText && matchesStatus;
+      });
+      render(filtered);
+    }
+
+    function sendPlan(id) {
+      const target = students.find(s => s.id === id);
+      if (target) {
+        target.sent = true;
+        applyFilters();
+      }
+    }
+
+    render(students);
+
+    async function logout() {
+      try {
+        if (window.supabaseClient && window.supabaseClient.auth) {
+          await window.supabaseClient.auth.signOut();
+        }
+      } catch (err) {
+        console.warn("Sign out error:", err);
+      }
+      localStorage.removeItem('classsight_session');
+      window.location.href = 'login.html?logout=true';
+    }
+  </script>
+</body>
+</html>

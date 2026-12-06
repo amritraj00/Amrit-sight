@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schedule Meeting — ClassSight Admin</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --ink: #111827;
+      --muted: #6b7280;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 860px) {
+      body { grid-template-columns: 1fr; }
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 4px 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .brand-dot { width: 18px; height: 18px; background: var(--ink); border-radius: 4px; }
+    .nav-list { list-style: none; }
+    .nav-item {
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+      margin-bottom: 2px;
+      font-weight: 500;
+    }
+    .nav-item.active, .nav-item:hover { background: var(--bg); color: var(--ink); }
+    .sidebar-foot { font-size: 0.76rem; color: var(--muted); padding: 8px; border-top: 1px solid var(--border); }
+
+    .main { display: flex; flex-direction: column; }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .topbar h1 { font-size: 1.05rem; font-weight: 600; }
+    .user-controls { display: flex; align-items: center; gap: 14px; font-size: 0.86rem; color: var(--muted); }
+    .btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover { background: #1f2937; }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--ink); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; padding: 5px 10px; font-size: 0.78rem; }
+
+    .content { padding: 24px 28px; max-width: 1180px; width: 100%; }
+    .grid-2 { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .card-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 14px; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.86rem;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--ink); }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--accent);
+      min-height: 18px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 32px 12px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+  </style>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="brand.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>ClassSight Admin</span>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item" onclick="location.href='admin_dashboard.html'">Analytics</li>
+        <li class="nav-item" onclick="location.href='admin_meeting.html'">Live Session</li>
+        <li class="nav-item active" onclick="location.href='admin_schedule.html'">Schedule Meeting</li>
+        <li class="nav-item" onclick="location.href='admin_roster.html'">Student Roster</li>
+        <li class="nav-item" onclick="location.href='admin_profile.html'">Profile</li>
+      </ul>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+        <svg class="theme-toggle-icon theme-toggle-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.6 8.6 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"></path></svg>
+        <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+        <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+      </button>
+    </div>
+    <div class="sidebar-foot">Group K4RGC0690 · Admin Portal</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1>Schedule & Manage Meetings</h1>
+      <div class="user-controls">
+        <span id="adminName">Admin</span>
+        <button class="btn btn-outline" onclick="logout()">Sign out</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="grid-2">
+        <!-- Create Meeting Form -->
+        <section class="card">
+          <div class="card-title">Create New Session</div>
+          <form id="scheduleForm">
+            <div class="field">
+              <label for="mTitle">Session / Lecture Topic</label>
+              <input type="text" id="mTitle" placeholder="e.g., Attention Mechanisms in NLP" required />
+            </div>
+            <div class="field">
+              <label for="mDate">Date</label>
+              <input type="date" id="mDate" required />
+            </div>
+            <div class="field">
+              <label for="mTime">Start Time</label>
+              <input type="time" id="mTime" required />
+            </div>
+            <div class="field">
+              <label for="mDuration">Duration (minutes)</label>
+              <input type="number" id="mDuration" min="1" max="1440" step="1" value="60" required />
+              <small style="display:block; margin-top:5px; color:var(--muted);">Enter any whole number from 1 to 1440.</small>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Publish to Student Portal</button>
+          </form>
+          <div id="scheduleMsg" class="status-msg"></div>
+        </section>
+
+        <!-- Active Scheduled Meetings -->
+        <section class="card">
+          <div class="card-title">Published Upcoming Meetings (<span id="countBadge">0</span>)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Instructor</th>
+                <th>Schedule</th>
+                <th style="text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="meetingsBody"></tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase JS & Config -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase_client.js"></script>
+  <script src="meeting_schedule_store.js"></script>
+
+  <script>
+    const session = JSON.parse(localStorage.getItem('classsight_session') || 'null');
+    if (!session || !session.verified || session.role !== 'admin') {
+      window.location.href = 'login.html';
+    } else {
+      document.getElementById('adminName').textContent = session.name;
+    }
+
+    let meetings = [];
+
+    function formatSchedule(dateTime, duration) {
+      if (!dateTime) return 'Date unavailable';
+      const d = new Date(dateTime);
+      if (!Number.isFinite(d.getTime())) return 'Time not set';
+      const datePart = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const timePart = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      return `${datePart}, ${timePart} (${duration} min)`;
+    }
+
+    function escapeHtml(value) {
+      return String(value || '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function renderMeetings() {
+      document.getElementById('countBadge').textContent = meetings.length;
+      const tbody = document.getElementById('meetingsBody');
+
+      if (!meetings.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No upcoming meetings scheduled.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = meetings.map((m, index) => `
+        <tr>
+          <td>
+            <span style="color:var(--muted); font-family:monospace; margin-right:6px;">#${index + 1}</span>
+            <strong>${escapeHtml(m.title)}</strong>
+          </td>
+          <td>${escapeHtml(m.host_name)}</td>
+          <td><span class="tag">${formatSchedule(m.scheduled_at, m.duration_minutes)}</span></td>
+          <td style="text-align:right; white-space:nowrap;">
+            <span class="tag tag-neutral">Scheduled</span>
+            <button class="btn btn-danger" onclick="deleteMeeting('${m.id}')">Cancel</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadMeetings() {
+      document.getElementById('scheduleMsg').textContent = 'Loading meetings…';
+      try {
+        meetings = await window.classSightMeetings.listUpcoming();
+        renderMeetings();
+        document.getElementById('scheduleMsg').textContent =
+          'Meeting schedules created here are shared with student dashboards.';
+      } catch (error) {
+        console.error('Could not load meeting schedules:', error);
+        document.getElementById('scheduleMsg').textContent = `Could not load meetings: ${error.message}`;
+      }
+    }
+
+    loadMeetings();
+    window.classSightMeetings.subscribe(loadMeetings);
+
+    document.getElementById('scheduleForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const title = document.getElementById('mTitle').value.trim();
+      const dateVal = document.getElementById('mDate').value;
+      const timeVal = document.getElementById('mTime').value;
+      const duration = Number(document.getElementById('mDuration').value);
+      const scheduledAt = new Date(`${dateVal}T${timeVal}`);
+      if (!Number.isFinite(scheduledAt.getTime()) || scheduledAt.getTime() < Date.now()) {
+        document.getElementById('scheduleMsg').textContent = 'Choose a future date and time.';
+        return;
+      }
+      if (!Number.isInteger(duration) || duration < 1 || duration > 1440) {
+        document.getElementById('scheduleMsg').textContent = 'Duration must be a whole number from 1 to 1440 minutes.';
+        return;
+      }
+      const meeting = {
+        title,
+        host_name: session.name,
+        scheduled_at: scheduledAt.toISOString(),
+        duration_minutes: duration
+      };
+      try {
+        await window.classSightMeetings.add(meeting);
+      } catch (error) {
+        document.getElementById('scheduleMsg').textContent = `Could not schedule meeting: ${error.message}`;
+        return;
+      }
+      await loadMeetings();
+      document.getElementById('scheduleMsg').textContent =
+        `Meeting scheduled and shared with students: "${title}".`;
+      this.reset();
+    });
+
+    async function deleteMeeting(id) {
+      try {
+        const deleted = await window.classSightMeetings.remove(id);
+        if (!deleted) {
+          document.getElementById('scheduleMsg').textContent = 'That meeting schedule is no longer available.';
+          return;
+        }
+        await loadMeetings();
+        document.getElementById('scheduleMsg').textContent = 'Meeting schedule cancelled.';
+      } catch (error) {
+        console.error('Could not cancel meeting schedule:', error);
+        document.getElementById('scheduleMsg').textContent = `Could not cancel meeting: ${error.message}`;
+        return;
+      }
+    }
+
+    async function logout() {
+      try {
+        if (window.supabaseClient && window.supabaseClient.auth) {
+          await window.supabaseClient.auth.signOut();
+        }
+      } catch (err) {
+        console.warn("Sign out error:", err);
+      }
+      localStorage.removeItem('classsight_session');
+      window.location.href = 'login.html?logout=true';
+    }
+  </script>
+</body>
+</html>

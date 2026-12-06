@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Practice MCQs — ClassSight</title>
+  <link rel="stylesheet" href="brand.css" />
+  <link rel="stylesheet" href="chat_widget.css" />
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --ink: #111827;
+      --muted: #6b7280;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      display: grid;
+      min-height: 100vh;
+      grid-template-columns: 250px minmax(0, 1fr);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 18px;
+      background: #102b35;
+      color: #e8f1ef;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 8px 20px;
+      border-bottom: 1px solid rgba(235, 248, 243, 0.13);
+      margin-bottom: 16px;
+      color: #f5faf8;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .brand-dot { width: 18px; height: 18px; border-radius: 4px; background: #087f75; }
+    .nav-list { list-style: none; }
+    .nav-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: #a9bfbd;
+      cursor: pointer;
+      font-size: 0.88rem;
+      margin-bottom: 3px;
+    }
+    .nav-item.active, .nav-item:hover { background: rgba(255, 255, 255, 0.1); color: #f7fbf9; }
+    .privacy-box {
+      padding: 10px;
+      border: 1px solid rgba(235, 248, 243, 0.13);
+      border-radius: 8px;
+      color: #a9bfbd;
+      font-size: 0.76rem;
+      line-height: 1.45;
+    }
+    .privacy-box strong { display: block; margin-bottom: 3px; color: #a9d97a; }
+
+    .main { min-width: 0; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .topbar h1 { font-size: 1.1rem; }
+    .user-controls { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 0.86rem; }
+    .content { width: 100%; max-width: 1040px; padding: 28px; }
+    .card {
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: 0 8px 24px rgba(20, 42, 54, 0.04);
+    }
+    .card-title { margin-bottom: 8px; font-size: 1rem; font-weight: 650; }
+    .intro, .topic-note { color: var(--muted); line-height: 1.5; }
+    .intro { margin-bottom: 20px; }
+    .topic-note { display: block; margin-top: 9px; font-size: 0.8rem; }
+    .practice-form { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 9px; }
+    .practice-form input, .practice-form select {
+      min-width: 0;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 14px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #06665f; }
+    .btn:disabled { cursor: wait; opacity: 0.6; }
+    .status { margin-top: 14px; color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+    .question-block {
+      margin-top: 14px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      font-size: 0.9rem;
+    }
+    .question-block label { display: block; margin-top: 9px; cursor: pointer; line-height: 1.4; }
+    .question-block input { margin-right: 7px; accent-color: var(--accent); }
+    .score { margin-top: 12px; line-height: 1.55; }
+    .report-card {
+      margin-top: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: 0 8px 24px rgba(20, 42, 54, 0.06);
+    }
+    .report-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      background: #e8f5f1;
+    }
+    .report-card-header h2 { font-size: 1.05rem; }
+    .report-card-topic, .report-card-date { margin-top: 5px; color: var(--muted); font-size: 0.82rem; }
+    .report-card-grade {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: 99px;
+      background: #d7ed9f;
+      color: #23472d;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .report-card-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 16px 20px;
+    }
+    .report-metric {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+    }
+    .report-metric span { display: block; color: var(--muted); font-size: 0.75rem; }
+    .report-metric strong { display: block; margin-top: 4px; font-size: 1.2rem; }
+    .report-card-feedback { padding: 0 20px 16px; line-height: 1.5; }
+    .report-card-review { padding: 16px 20px 20px; border-top: 1px solid var(--border); }
+    .report-card-review h3 { margin-bottom: 10px; font-size: 0.92rem; }
+    .answer-review {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-left: 4px solid #0f766e;
+      border-radius: 8px;
+      background: var(--surface);
+      line-height: 1.5;
+    }
+    .answer-review.is-incorrect { border-left-color: #b45309; }
+    .answer-review strong { display: block; margin-bottom: 5px; }
+    .answer-review p { margin-top: 4px; font-size: 0.84rem; }
+    .answer-review-result { font-weight: 650; }
+
+    @media (max-width: 760px) {
+      body:not(.auth-page) { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .content { padding: 18px; }
+      .topbar { padding: 14px 18px; }
+    }
+    @media (max-width: 540px) {
+      .practice-form { grid-template-columns: 1fr; }
+      .practice-form .btn { min-height: 42px; }
+      .user-controls { gap: 6px; }
+      .report-card-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; }
+      .report-card-header { padding: 15px; }
+      .report-card-feedback, .report-card-review { padding-right: 15px; padding-left: 15px; }
+    }
+  </style>
+  <script src="theme.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand"><span class="brand-dot"></span><span>ClassSight</span></div>
+      <ul class="nav-list">
+        <li class="nav-item" onclick="location.href='client_dashboard.html'">Overview</li>
+        <li class="nav-item active">Practice MCQs</li>
+        <li class="nav-item" onclick="window.classSightTutor.open()">Concept Tutor</li>
+      </ul>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+        <svg class="theme-toggle-icon theme-toggle-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.4A8.6 8.6 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z"></path></svg>
+        <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+        <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+      </button>
+    </div>
+    <div class="privacy-box"><strong>Practice by topic</strong>Choose a scheduled or attended class topic, or type the specific lesson you want to review.</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>Practice MCQs</h1>
+      <div class="user-controls">
+        <span id="studentName">Student</span>
+        <a class="btn btn-primary" href="client_dashboard.html">Back to dashboard</a>
+      </div>
+    </header>
+    <div class="content">
+      <section class="card" aria-labelledby="practiceTitle">
+        <h2 class="card-title" id="practiceTitle">Practice questions for your class topics</h2>
+        <p class="intro">Generate a focused set of multiple-choice questions, then check your answers and review explanations.</p>
+        <form class="practice-form" id="mcqForm">
+          <input type="text" id="mcqTopic" list="mcqTopics" maxlength="160" placeholder="Choose a class topic or enter your own" aria-label="Topic to practice" required />
+          <datalist id="mcqTopics"></datalist>
+          <select id="mcqCount" aria-label="Number of practice questions">
+            <option value="5">5 questions</option>
+            <option value="10" selected>10 questions</option>
+            <option value="15">15 questions</option>
+          </select>
+          <button class="btn btn-primary" id="generateMCQsButton" type="submit">Generate questions</button>
+        </form>
+        <small class="topic-note" id="mcqTopicNote">Loading topics from your scheduled and attended classes…</small>
+        <div id="mcqStatus" class="status" role="status" aria-live="polite"></div>
+        <div id="mcqContainer"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase_client.js"></script>
+  <script src="meeting_schedule_store.js"></script>
+  <script src="student_chat_widget.js"></script>
+  <script>
+    const session = JSON.parse(localStorage.getItem('classsight_session') || 'null');
+    if (!session || !session.verified || session.role !== 'client') {
+      window.location.href = 'login.html';
+    } else {
+      document.getElementById('studentName').textContent = session.name;
+    }
+
+    let generatedMCQs = [];
+    let generatedMCQTopic = '';
+    let mcqBusy = false;
+
+    function addTopic(topics, title) {
+      const topic = String(title || '').trim();
+      if (topic && !topics.has(topic.toLocaleLowerCase())) {
+        topics.set(topic.toLocaleLowerCase(), topic);
+      }
+    }
+
+    async function loadTopicSuggestions() {
+      if (!session || !session.verified || session.role !== 'client') return;
+      const topics = new Map();
+      const note = document.getElementById('mcqTopicNote');
+      try {
+        if (window.classSightMeetings) {
+          const scheduled = await window.classSightMeetings.listUpcoming();
+          for (const meeting of scheduled) addTopic(topics, meeting.title);
+        }
+
+        if (window.supabaseClient) {
+          const meetingIds = new Set();
+          let offset = 0;
+          while (true) {
+            const { data, error } = await window.supabaseClient
+              .from('attention_telemetry')
+              .select('meeting_id')
+              .eq('student_name', session.name)
+              .order('id', { ascending: true })
+              .range(offset, offset + 499);
+            if (error) throw error;
+            for (const row of data || []) {
+              if (row.meeting_id) meetingIds.add(String(row.meeting_id));
+            }
+            if (!data || data.length < 500) break;
+            offset += data.length;
+          }
+
+          const ids = Array.from(meetingIds);
+          for (let index = 0; index < ids.length; index += 100) {
+            const { data, error } = await window.supabaseClient
+              .from('meetings')
+              .select('id,title')
+              .in('id', ids.slice(index, index + 100));
+            if (error) throw error;
+            for (const meeting of data || []) addTopic(topics, meeting.title);
+          }
+        }
+
+        const list = document.getElementById('mcqTopics');
+        list.replaceChildren(...Array.from(topics.values(), topic => {
+          const option = document.createElement('option');
+          option.value = topic;
+          return option;
+        }));
+        note.textContent = topics.size
+          ? 'Suggestions include scheduled and attended class titles. Type a specific lesson topic for more focused questions.'
+          : 'No class titles are available yet. Enter a topic from your lessons to get started.';
+      } catch (error) {
+        console.error('Could not load class topic suggestions:', error);
+        note.textContent = 'Could not load all class topics. You can still enter a lesson topic above.';
+      }
+    }
+
+    async function generateMCQs(event) {
+      event.preventDefault();
+      if (mcqBusy) return;
+      const topic = document.getElementById('mcqTopic').value.trim();
+      const count = Number(document.getElementById('mcqCount').value);
+      const status = document.getElementById('mcqStatus');
+      const container = document.getElementById('mcqContainer');
+      const button = document.getElementById('generateMCQsButton');
+      if (!topic) {
+        status.textContent = 'Choose a class topic or enter a topic to practice.';
+        return;
+      }
+
+      mcqBusy = true;
+      button.disabled = true;
+      button.textContent = 'Generating…';
+      status.textContent = `Generating ${count} questions about ${topic}…`;
+      container.replaceChildren();
+      try {
+        if (!window.supabaseClient) throw new Error('Sign-in service is unavailable. Please refresh and try again.');
+        const { data, error } = await window.supabaseClient.auth.getSession();
+        if (error) throw new Error(error.message || 'Could not verify your sign-in.');
+        const accessToken = data.session && data.session.access_token;
+        if (!accessToken) throw new Error('Your sign-in has expired. Please sign in again.');
+
+        const response = await fetch('/api/tutor/mcqs', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ topic, count })
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(result && result.error ? result.error : 'Could not generate practice questions right now.');
+        }
+        if (!result || !Array.isArray(result.questions) || result.questions.length !== count) {
+          throw new Error('The question generator returned an incomplete set. Please try again.');
+        }
+        generatedMCQs = result.questions;
+        generatedMCQTopic = topic;
+        renderMCQs();
+        status.textContent = `${generatedMCQs.length} questions ready for ${topic}.`;
+      } catch (error) {
+        generatedMCQs = [];
+        generatedMCQTopic = '';
+        status.textContent = error.message || 'Could not generate practice questions. Please try again.';
+      } finally {
+        mcqBusy = false;
+        button.disabled = false;
+        button.textContent = 'Generate questions';
+      }
+    }
+
+    function renderMCQs() {
+      const container = document.getElementById('mcqContainer');
+      container.replaceChildren();
+      generatedMCQs.forEach((question, questionIndex) => {
+        const block = document.createElement('fieldset');
+        block.className = 'question-block';
+        const prompt = document.createElement('legend');
+        prompt.style.fontWeight = '650';
+        prompt.textContent = `${questionIndex + 1}. ${question.question}`;
+        block.appendChild(prompt);
+        question.options.forEach((option, optionIndex) => {
+          const label = document.createElement('label');
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = `mcq-question-${questionIndex}`;
+          radio.value = String(optionIndex);
+          radio.required = true;
+          label.append(radio, document.createTextNode(option));
+          block.appendChild(label);
+        });
+        container.appendChild(block);
+      });
+
+      const checkButton = document.createElement('button');
+      checkButton.className = 'btn btn-primary';
+      checkButton.type = 'button';
+      checkButton.style.marginTop = '14px';
+      checkButton.textContent = 'Check answers';
+      checkButton.addEventListener('click', gradeMCQs);
+      container.appendChild(checkButton);
+
+      const result = document.createElement('div');
+      result.id = 'mcqResult';
+      result.className = 'score';
+      result.setAttribute('role', 'status');
+      container.appendChild(result);
+    }
+
+    function gradeMCQs() {
+      const result = document.getElementById('mcqResult');
+      const unanswered = generatedMCQs.findIndex((question, index) =>
+        !document.querySelector(`input[name="mcq-question-${index}"]:checked`)
+      );
+      if (unanswered !== -1) {
+        result.replaceChildren();
+        result.textContent = `Please answer question ${unanswered + 1} before checking.`;
+        result.style.color = '#b45309';
+        return;
+      }
+
+      let score = 0;
+      const reviews = generatedMCQs.map((question, index) => {
+        const selected = Number(document.querySelector(`input[name="mcq-question-${index}"]:checked`).value);
+        const correct = selected === question.answerIndex;
+        if (correct) score++;
+        return {
+          question: question.question,
+          selectedAnswer: question.options[selected],
+          correctAnswer: question.options[question.answerIndex],
+          explanation: question.explanation,
+          correct
+        };
+      });
+      const accuracy = Math.round((score / generatedMCQs.length) * 100);
+      const incorrect = generatedMCQs.length - score;
+      const grade = accuracy >= 90 ? 'Excellent'
+        : accuracy >= 75 ? 'Strong result'
+        : accuracy >= 50 ? 'Keep practicing'
+        : 'Needs review';
+      const feedback = accuracy >= 90
+        ? 'Excellent work—you demonstrated a strong understanding of this topic.'
+        : accuracy >= 75
+          ? 'Good progress. Review the explanations below to strengthen the concepts you missed.'
+          : accuracy >= 50
+            ? 'You are building your understanding. Review the missed answers, then try another set.'
+            : 'Spend some time reviewing this topic and the explanations below before trying again.';
+
+      result.replaceChildren();
+      result.style.color = '';
+
+      const report = document.createElement('section');
+      report.className = 'report-card';
+      report.setAttribute('aria-labelledby', 'mcqReportTitle');
+
+      const header = document.createElement('header');
+      header.className = 'report-card-header';
+      const heading = document.createElement('div');
+      const title = document.createElement('h2');
+      title.id = 'mcqReportTitle';
+      title.textContent = 'Practice report card';
+      const topic = document.createElement('p');
+      topic.className = 'report-card-topic';
+      topic.textContent = `Topic: ${generatedMCQTopic}`;
+      const completedAt = document.createElement('p');
+      completedAt.className = 'report-card-date';
+      completedAt.textContent = `Completed ${new Date().toLocaleString()}`;
+      heading.append(title, topic, completedAt);
+      const gradeBadge = document.createElement('span');
+      gradeBadge.className = 'report-card-grade';
+      gradeBadge.textContent = grade;
+      header.append(heading, gradeBadge);
+
+      const metrics = document.createElement('div');
+      metrics.className = 'report-card-metrics';
+      for (const [label, value] of [
+        ['Score', `${score}/${generatedMCQs.length}`],
+        ['Accuracy', `${accuracy}%`],
+        ['Correct', String(score)],
+        ['Incorrect', String(incorrect)]
+      ]) {
+        const metric = document.createElement('div');
+        metric.className = 'report-metric';
+        const metricLabel = document.createElement('span');
+        metricLabel.textContent = label;
+        const metricValue = document.createElement('strong');
+        metricValue.textContent = value;
+        metric.append(metricLabel, metricValue);
+        metrics.appendChild(metric);
+      }
+
+      const feedbackNote = document.createElement('p');
+      feedbackNote.className = 'report-card-feedback';
+      feedbackNote.textContent = feedback;
+
+      const review = document.createElement('div');
+      review.className = 'report-card-review';
+      const reviewHeading = document.createElement('h3');
+      reviewHeading.textContent = 'Question-by-question review';
+      review.appendChild(reviewHeading);
+      reviews.forEach((item, index) => {
+        const answerReview = document.createElement('div');
+        answerReview.className = `answer-review${item.correct ? '' : ' is-incorrect'}`;
+        const question = document.createElement('strong');
+        question.textContent = `${index + 1}. ${item.question}`;
+        const resultLine = document.createElement('p');
+        resultLine.className = 'answer-review-result';
+        resultLine.textContent = item.correct
+          ? `Correct — ${item.selectedAnswer}`
+          : `Incorrect — your answer: ${item.selectedAnswer}`;
+        const correctLine = document.createElement('p');
+        correctLine.textContent = `Correct answer: ${item.correctAnswer}`;
+        const explanation = document.createElement('p');
+        explanation.textContent = item.explanation;
+        answerReview.append(question, resultLine);
+        if (!item.correct) answerReview.appendChild(correctLine);
+        answerReview.appendChild(explanation);
+        review.appendChild(answerReview);
+      });
+
+      report.append(header, metrics, feedbackNote, review);
+      result.appendChild(report);
+      document.getElementById('mcqStatus').textContent =
+        `Report complete: ${score} of ${generatedMCQs.length} correct (${accuracy}%).`;
+    }
+
+    document.getElementById('mcqForm').addEventListener('submit', generateMCQs);
+    loadTopicSuggestions();
+  </script>
+</body>
+</html>
